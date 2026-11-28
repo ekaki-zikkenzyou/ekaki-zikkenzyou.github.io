@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="絵描き実験場のツールと機能を、操作画面のプレビューで確認できるガイド。">
+  <title>サイトの利用方法ガイド｜絵描き実験場</title>
+  <style>
+    :root{font:16px/1.65 system-ui,"Yu Gothic UI",sans-serif;color:#202923;background:#eff3ef;--pine:#18372d;--green:#dcead8;--muted:#4e6055;--line:#d6e1d7;--white:#fff}
+    *{box-sizing:border-box}body{margin:0}a{color:#285538;text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:2px solid #47752d;outline-offset:3px}.skip{position:absolute;left:12px;top:8px;transform:translateY(-150%);padding:7px 12px;background:white;z-index:2}.skip:focus{transform:none}
+    .header{background:var(--pine);color:#f7fbf5}.header-inner,.layout,.footer-inner{width:min(1160px,calc(100% - 40px));margin:auto}.header-inner{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}.header a{color:inherit}.brand{font-weight:750;text-decoration:none;letter-spacing:.05em}.editor-link{background:#d8eead;color:#18372d!important;border-radius:7px;padding:6px 11px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
+    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:34px;padding:34px 0 44px;min-height:calc(100vh - 125px)}.side{min-width:0}.side nav{position:sticky;top:18px}.side h2{font-size:15px;margin:0 0 8px}.side ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.side a{display:block;padding:6px 9px;border-radius:6px;text-decoration:none;font-size:14px}.side a:hover,.side a[aria-current="page"]{background:var(--green)}.side a[aria-current="page"]{font-weight:750}.content{min-width:0}.breadcrumb{margin:0 0 8px;color:var(--muted);font-size:14px}.breadcrumb a{font-weight:650}.title{font-size:clamp(1.75rem,4vw,2.6rem);line-height:1.27;margin:0 0 12px;letter-spacing:.025em}.intro{margin:0 0 23px;color:var(--muted);max-width:65ch}.group h2{font-size:1.2rem;margin:24px 0 8px}.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.topic{display:grid;gap:4px;align-content:start;min-height:82px;padding:11px 14px;background:var(--white);border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none}.topic:hover{border-color:#6f947a;background:#f8fbf7}.topic strong{color:#214e32}.topic span{font-size:14px;color:var(--muted)}
+    .card{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(13px,3vw,22px);margin:0 0 16px}.card h2{font-size:1.15rem;margin:0 0 10px}.preview{margin:0}.preview figcaption{color:var(--muted);font-size:14px;margin-top:9px}.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(148px,34%);gap:10px;padding:10px;border-radius:8px;background:#e6eee5;border:1px solid var(--line);align-items:start}.demo canvas{display:block;width:100%;height:auto;background:white;border:1px solid #cfdcce;border-radius:5px}.demo-panel{min-width:0;display:grid;gap:6px}.demo-row{padding:4px 7px;border:1px solid #c9d8c8;background:white;border-radius:5px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.demo-row:first-child{background:#d7ead2;font-weight:750}.demo-note{font-size:13px;color:var(--muted);margin:5px 0 0}.preview-buttons{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.preview-buttons button{font:inherit;font-size:14px;cursor:pointer;color:inherit;border:1px solid var(--line);background:white;border-radius:6px;padding:4px 10px}.preview-buttons [aria-pressed="true"]{background:var(--green);border-color:#a6c1a8;font-weight:700}.steps{margin:0;padding-left:1.35rem}.steps li+li{margin-top:5px}.note{color:var(--muted);border-left:3px solid #a5bd9f;padding-left:10px;margin:13px 0 0;font-size:14px}.topic-nav{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.topic-nav a{font-size:14px}.footer{border-top:1px solid var(--line);background:#f7faf6}.footer-inner{display:flex;flex-wrap:wrap;gap:7px 19px;padding:15px 0;font-size:14px}
+    @media(max-width:780px){.layout{grid-template-columns:1fr;gap:24px;padding-top:22px}.side{order:2}.side ul{grid-template-columns:repeat(2,minmax(0,1fr))}.side ul li:first-child{grid-column:1/-1}}
+    @media(max-width:490px){.layout,.header-inner,.footer-inner{width:calc(100% - 24px)}.toc{grid-template-columns:1fr}.topic{min-height:auto}.demo{grid-template-columns:1fr}.demo-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-note{grid-column:1/-1}.header-inner{min-height:56px}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#guide-content">本文へ</a>
+  <header class="header"><div class="header-inner"><a class="brand" href="guide.html">絵描き実験場</a><a class="editor-link" href="./">描画画面へ</a></div></header>
+  <div class="layout"><aside class="side"><nav aria-labelledby="guide-nav-title"><h2 id="guide-nav-title">ガイドの目次</h2><ul id="guide-nav"></ul></nav></aside><main class="content" id="guide-content"></main></div>
+  <footer class="footer"><div class="footer-inner"><a href="guide.html">ガイドの目次</a><a href="./">描画画面へ</a><a href="https://docs.google.com/forms/d/e/1FAIpQLScTg1T4vIKmNAAFqjQ_BE5d18Cew40FANGSJ4vmYP9MWGNxfg/viewform" target="_blank" rel="noopener">お問い合わせや感想などはこちら</a></div></footer>
+  <script>
+    const groups = ['描く・整える', 'レイヤーと下書き', '保存・お問い合わせ'];
+    const topics = [
+      { id:'canvas', group:0, title:'キャンバスと基本操作', intro:'1200 × 900 px のキャンバスで描き、直前の操作を取り消したり、やり直したりできます。', panels:[['ペン','キャンバス 1200 × 900 px'],['取り消す','やり直す']], states:['描画中','取り消した後'], steps:['中央のキャンバスをドラッグして描きます。スマートフォンでは指でなぞれます。','上部の「取り消す」と「やり直す」で操作を前後できます。キーボードの Ctrl / ⌘ + Z でも取り消せます。'] },
+      { id:'pens', group:0, title:'ペン・筆・鉛筆・マーカー', intro:'線の質感に合わせて描画ツールを選べます。', panels:[['ペンの種類','普通のペン','筆','鉛筆'],['マーカー','ペンの種類','筆を選択']], states:['ペンの比較','筆の線'], steps:['「ペン」のすぐ右にあるメニューから「普通のペン」「筆」「鉛筆」を選びます。','半透明の線を重ねたい場合は「マーカー」を選びます。'], note:'筆は線の両端が細くなり、鉛筆には粒のある薄い線が入ります。' },
+      { id:'eraser', group:0, title:'消しゴム', intro:'触れた部分だけ消すか、ひと筆を丸ごと消すかを選べます。', panels:[['消しゴムの種類','触れた部分を消す'],['消しゴムの種類','触れた線を丸ごと消す']], states:['部分消し','線を丸ごと消す'], steps:['消しゴムボタンのすぐ右にあるメニューから種類を選びます。','消したい線をなぞります。片方の線だけに触れれば、丸ごと消すモードでも他の線は残ります。'], note:'部分消しは不透明度を下げて、線を薄くすることもできます。対象は選択中のレイヤーです。' },
+      { id:'shapes', group:0, title:'直線・四角・円', intro:'始点と終点を指定して図形を描けます。', panels:[['直線','四角','円・楕円']], steps:['ツールバーから「直線」「四角」「円・楕円」のいずれかを選びます。','キャンバスで描き始めの位置から終点までドラッグします。色と太さは描画設定から変更できます。'] },
+      { id:'color', group:0, title:'色・色の履歴・太さ・不透明度', intro:'描画色を選び、線の太さやツールの不透明度を調整できます。', panels:[['描画色','#C84547','色の履歴：赤・緑・青','線の太さ：7 px','ペンの不透明度：100%'],['描画色','#3E6DB4','色の履歴：青・赤・緑','線の太さ：15 px','ペンの不透明度：40%']], states:['細い赤い線','太い半透明の青い線'], steps:['「描画色」の色枠またはカラーパレットから色を選びます。','以前使った色を選び直すときは「色の履歴」を押します。','スライダーで線の太さとツールの不透明度を変えます。新しく描く線に適用されます。'], note:'色の履歴には描画に使った直近12色が入ります。レイヤー全体の不透明度は「レイヤー」欄から変えられます。' },
+      { id:'layers', group:1, title:'レイヤーの追加・名前変更・表示切り替え', intro:'ラフと線画などを重ね、選んだレイヤーだけを編集できます。', panels:[['☑ 線画　100%','☑ ラフ　40%','追加／名前変更／削除'],['☑ 線画　100%','☐ ラフ　40%','レイヤーの不透明度']], states:['ラフを表示','ラフを非表示'], steps:['「＋」でレイヤーを追加し、一覧の名前を押して描画先を選びます。','名前をダブルクリックしてその場で編集し、Enterで確定します。鉛筆アイコンからも編集できます。','左のチェックで表示を切り替えます。ゴミ箱はレイヤーを削除し、「選択中のレイヤーを消去」は中身を消します。'], note:'一覧の上にあるレイヤーほど手前に表示されます。非表示のレイヤーはPNGにも入りません。' },
+      { id:'copy', group:1, title:'レイヤーをコピー・ペースト', intro:'レイヤーを複製したり、分岐した下書きへ移したりできます。', panels:[['元の下書き','選択中：線画','コピー'],['分岐 1','線画（コピー）','ペースト']], states:['コピー元','ペースト先'], steps:['コピーしたいレイヤーを選び、「コピー」を押します。','別の下書きに移したいときは、キャンバス上のメニューで下書きを切り替えます。','「ペースト」を押すと、選択中のレイヤーの上にコピーが追加されます。'], note:'コピーしたレイヤーは、ページを閉じるか再読み込みするまで貼り付けられます。' },
+      { id:'split', group:1, title:'ラフと線画に分割', intro:'同じレイヤーに描いたラフと線画を、描画設定の違いで振り分けられます。', panels:[['ラフと線画に分割','鉛筆 · 青 · 7 px · 40%','普通のペン · 黒 · 3 px · 100%'],['ラフに残る線','線画に移る線','選んだ線を分割']], states:['混ざっている状態','分割プレビュー'], steps:['対象レイヤーを選び、「ラフと線画に分割」を開きます。','ツールの種類・色・太さ・不透明度でまとまった候補のうち、線画に移すものを選びます。','左右のプレビューを見比べ、「選んだ線を分割」で確定します。'] },
+      { id:'cleanup', group:1, title:'AIで不要線を探す', intro:'短い点や薄い線を候補に挙げ、確認してからまとめて消せます。', panels:[['検出方法：AIで候補を探す','薄い線の感度：50%','短い線の感度：50%','候補を点滅させる'],['候補を表示','削除後のプレビュー','まとめて消す']], states:['候補の表示','削除後'], steps:['レイヤーを選んで「不要線を探す」を開きます。','薄い線と短い線の感度を別々に調整します。0%にすると、その条件をオフにできます。','点滅する候補と「削除後を表示」を確認し、「まとめて消す」を押します。'], note:'消したくない細部が入る場合は感度を下げてください。検出方法を「最大サイズ（px）で指定」にすると、サイズで抽出できます。' },
+      { id:'history', group:1, title:'描画履歴・途中から描く', intro:'以前の状態を見たり、そこから別の下書きを作ったりできます。', panels:[['描画履歴','1 / 4 · ペン','前へ／次へ'],['描画履歴','4 / 4 · ペン（現在）','この時点から描く']], states:['途中の状態','最新の状態'], steps:['キャンバス上の「描画履歴」を開き、スライダーや「前へ」「次へ」で時点を選びます。','その時点から描くには「この時点から描く」を押します。','キャンバス上の下書きメニューで、元の下書きと分岐した下書きを切り替えます。'] },
+      { id:'save', group:2, title:'PNG保存・下書きの自動保存', intro:'作品を画像に書き出し、制作途中のデータは同じブラウザーで開けます。', panels:[['PNG保存','1200 × 900 px','このブラウザーに自動保存']], steps:['共有する画像を作るときは、必要なレイヤーだけを表示して「PNG保存」を押します。','制作を再開するときは、同じブラウザーで絵描き実験場を開きます。'], note:'下書きはそのブラウザーに保存されます。ブラウザーのサイトデータを消すと、保存された下書きも消えます。' },
+      { id:'contact', group:2, title:'お問い合わせ・感想を送る', intro:'感想・使い方の質問・不具合報告はGoogleフォームで送れます。', panels:[['お問い合わせ・感想の内容','回答を入力','送信']], steps:['描画画面下部の「お問い合わせや感想などはこちら」を押します。','Googleフォームに内容を入力して「送信」を押します。不具合の場合は、起きる直前の操作が分かると確認しやすくなります。'] },
+    ];
+
+    const node = (tag, content, className) => {
+      const element = document.createElement(tag);
+      if (content) element.textContent = content;
+      if (className) element.className = className;
+      return element;
+    };
+    const pageLink = (topic, label = topic.title) => Object.assign(node('a', label), { href:`guide.html?topic=${topic.id}` });
+    const tocLink = (label = 'ガイドの目次') => Object.assign(node('a', label), { href:'guide.html' });
+    const page = new URLSearchParams(location.search).get('topic');
+    const selected = topics.find((topic) => topic.id === page);
+    const navItems = [tocLink('すべての項目'), ...topics.map((topic) => pageLink(topic))];
+    navItems[topics.indexOf(selected) + 1].setAttribute('aria-current','page');
+    document.getElementById('guide-nav').replaceChildren(...navItems.map((link) => {
+      const item = node('li'); item.append(link); return item;
+    }));
+
+    function drawSample(canvas, id, state) {
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0,0,480,250);
+      const ink = '#243b2b';
+      const paint = (points, color = ink, width = 4) => {
+        ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(...points[0]);
+        for (const point of points.slice(1)) ctx.lineTo(...point);
+        ctx.stroke();
+      };
+      const curve = [[72,175],[109,145],[153,123],[194,116],[239,123],[286,150],[326,170],[383,171]];
+      const contour = [[75,178],[118,137],[157,115],[191,124],[226,153],[264,111],[304,90],[351,129],[400,176],[75,178]];
+      const guide = '#81a6b67d';
+      if (id === 'contact') {
+        ctx.fillStyle='#e8eee6'; ctx.fillRect(50,33,380,184);
+        ctx.fillStyle='#fff'; ctx.fillRect(68,52,344,148);
+        ctx.font='700 18px system-ui'; ctx.fillStyle=ink; ctx.fillText('絵描き実験場｜お問い合わせ・感想',82,87);
+        ctx.font='14px system-ui'; ctx.fillText('お問い合わせ・感想の内容',82,116);
+        paint([[84,153],[378,153]],'#b8c8b8',2); ctx.fillStyle='#dcead8';ctx.fillRect(82,164,60,25);ctx.fillStyle=ink;ctx.fillText('送信',98,183); return;
+      }
+      if (id === 'shapes') {
+        paint([[57,157],[149,96]]); ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeRect(187,85,101,83);
+        ctx.beginPath();ctx.ellipse(372,127,51,38,0,0,Math.PI*2);ctx.stroke();return;
+      }
+      if (id === 'pens' || id === 'color') {
+        if (id === 'color') { paint(curve,state?'#3e6db480':'#c84547',state?18:6);return; }
+        paint(curve.slice(0,6),ink,state?4:5);
+        paint(curve.slice(1,7).map(([x,y])=>[x+35,y+28]),ink,state?15:9);
+        if (!state) paint(curve.slice(2,8).map(([x,y])=>[x+28,y+48]),'#46645195',2);
+        return;
+      }
+      if (id === 'cleanup') {
+        paint(contour);
+        if (!state) {
+          paint([[88,89],[93,86]],'#6d87745e',3); paint([[330,197],[335,199]],ink,2); paint([[393,65],[399,62]],'#9a9d967d',3);
+          ctx.strokeStyle='#c42458';ctx.lineWidth=2;
+          for(const [x,y] of [[90,88],[332,197],[397,64]])ctx.strokeRect(x-10,y-9,21,18);
+        }
+        return;
+      }
+      if (id === 'eraser') {
+        paint(curve.map(([x,y])=>[x,y+26]));
+        if (!state) { paint(curve.slice(0,4));paint(curve.slice(5)); }
+        return;
+      }
+      if (id === 'split' && state) {
+        paint([[240,34],[240,216]],'#c3d3c2',2);
+        paint(contour.map(([x,y])=>[x*.48-1,y*.68+51]),guide,3);
+        paint(contour.map(([x,y])=>[x*.48+240,y*.68+51]));
+        return;
+      }
+      if ((id === 'layers' || id === 'split') && !state) paint(contour.map(([x,y])=>[x+11,y-9]),guide,5);
+      if (id === 'history' && !state) { paint(contour.slice(0,5)); return; }
+      paint(id === 'canvas' && state ? contour.slice(0,6) : contour);
+      if ((id === 'history' && state) || id === 'copy' || id === 'save') {
+        ctx.beginPath();ctx.strokeStyle='#b66d4b';ctx.lineWidth=4;ctx.arc(178,83,20,0,Math.PI*2);ctx.stroke();
+      }
+    }
+
+    function makePreview(topic) {
+      const card = node('section', null, 'card');
+      card.append(node('h2','プレビュー'));
+      const choices = node('div',null,'preview-buttons');
+      const figure = node('figure',null,'preview');
+      const demo = node('div',null,'demo');
+      const canvas = Object.assign(node('canvas'),{width:480,height:250});
+      canvas.setAttribute('aria-label',`${topic.title}の操作イメージ`);
+      const panel = node('div',null,'demo-panel');
+      demo.append(canvas,panel);
+      figure.append(demo,node('figcaption','操作画面と描画結果のイメージです。'));
+      const buttons = (topic.states ?? []).map((state,index) => {
+        const button = Object.assign(node('button',state),{type:'button'});
+        button.addEventListener('click',() => update(index)); return button;
+      });
+      function update(index) {
+        buttons.forEach((button,i) => button.setAttribute('aria-pressed',String(i === index)));
+        panel.replaceChildren(...topic.panels[index].map((label) => node('div',label,'demo-row')));
+        drawSample(canvas,topic.id,index);
+      }
+      if (buttons.length) { choices.append(...buttons);card.append(choices); }
+      card.append(figure);update(0);return card;
+    }
+
+    const main = document.getElementById('guide-content');
+    if (selected) {
+      document.title = `${selected.title}｜絵描き実験場のガイド`;
+      const breadcrumb = node('p',null,'breadcrumb'); breadcrumb.append(tocLink());
+      const use = node('section',null,'card');
+      const steps = node('ol',null,'steps'); steps.append(...selected.steps.map((step) => node('li',step)));
+      use.append(node('h2','使い方'),steps);
+      if (selected.note) use.append(node('p',selected.note,'note'));
+      if (selected.id === 'contact') use.append(Object.assign(node('a','Googleフォームを開く'),{
+        href:document.querySelector('.footer a[target]').href,target:'_blank',rel:'noopener',
+      }));
+      const index = topics.indexOf(selected);
+      const topicNav = node('nav',null,'topic-nav'); topicNav.setAttribute('aria-label','前後の項目');
+      if (index > 0) topicNav.append(pageLink(topics[index-1],`前へ　${topics[index-1].title}`));
+      if (index + 1 < topics.length) topicNav.append(pageLink(topics[index+1],`次へ　${topics[index+1].title}`));
+      main.append(breadcrumb,node('h1',selected.title,'title'),node('p',selected.intro,'intro'),makePreview(selected),use,topicNav);
+    } else {
+      main.append(node('h1','サイトの利用方法ガイド','title'),node('p','知りたい機能を選ぶと、操作手順と画面プレビューを確認できます。','intro'));
+      groups.forEach((name,index) => {
+        const section = node('section',null,'group');
+        const list = node('div',null,'toc');
+        for (const topic of topics.filter((item) => item.group === index)) {
+          const link = pageLink(topic); link.className = 'topic';
+          link.replaceChildren(node('strong',topic.title),node('span',topic.intro)); list.append(link);
+        }
+        section.append(node('h2',name),list); main.append(section);
+      });
+    }
+  </script>
+</body>
+</html>
