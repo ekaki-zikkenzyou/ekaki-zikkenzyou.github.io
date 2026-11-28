@@ -33,6 +33,8 @@
     .split-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.split-preview figure{min-width:0;margin:0}.split-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.split-preview-paper{display:grid;place-items:center;overflow:hidden;background:white;border:1px solid var(--line);border-radius:7px}.split-preview canvas{width:min(100%,calc(30dvh * 4 / 3));background:transparent;border-radius:0;box-shadow:none;cursor:default;touch-action:auto}
     .split-profiles{display:grid;gap:5px;max-height:min(33dvh,260px);overflow:auto;padding:4px;margin:0 -4px}.split-profile{display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 8px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px;cursor:pointer}.split-profile input{flex:none;margin:0;accent-color:#47704d}.profile-color{width:17px;height:17px;flex:none;border:1px solid #0002;border-radius:5px}.profile-count{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--muted)}
     .split-actions{display:flex;justify-content:flex-end;gap:8px}.split-actions button{min-height:38px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:650}.split-actions .split-confirm{background:#e3efda;border-color:#cbdcc0}
+    .draft-controls .reset-button{color:#812f2c;border-color:#d5aaa7}.draft-controls .reset-button:hover{background:#fff1ef}
+    .reset-dialog{width:min(440px,calc(100% - 28px))}.split-actions .reset-confirm{color:#fff;background:#8c332f;border-color:#8c332f}.split-actions .reset-confirm:hover{background:#702621}.reset-dialog .reset-error{color:#812f2c}
     .layer-row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .rename-dialog{width:min(380px,calc(100% - 28px))}.rename-dialog label{display:grid;gap:6px;margin:13px 0;font-size:14px;font-weight:650}.rename-dialog input{min-width:0;width:100%;min-height:40px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink)}
     .layer-name-input{width:100%;min-width:0;min-height:35px;padding:5px 8px;border:1px solid #47752d;border-radius:7px;background:white;color:var(--ink);font-size:13px}.color-history-heading{margin-top:14px!important}.color-history-empty{margin:6px 0 0;color:var(--muted);font-size:12px}.cleanup-preview{margin:0 0 12px}.cleanup-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.cleanup-preview canvas{width:min(100%,calc(30dvh * 4 / 3));box-shadow:none;cursor:default;touch-action:auto}.cleanup-button{margin-top:7px}
@@ -42,7 +44,7 @@
     @media(max-width:650px){.layers{grid-column:1/-1}.layer-list{max-height:155px}}
     .footer-meta{display:flex;align-items:center;gap:12px}.version-link{white-space:nowrap;color:inherit;font-variant-numeric:tabular-nums;text-underline-offset:2px}
     .app{grid-template-rows:68px minmax(0,1fr) auto}.editor-footer{flex-wrap:wrap;min-height:37px;padding-block:6px}.site-links{display:flex;flex-wrap:wrap;align-items:center;gap:5px 14px}.site-links a{color:#254e32;font-weight:650;text-underline-offset:3px}@media(max-width:650px){.app{grid-template-rows:57px 1fr auto}.site-links{order:-1;width:100%}}
-    .draft-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.draft-controls select,.draft-controls button,.layer-clipboard button,.history-step{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font-size:13px}.draft-controls select{min-width:0;max-width:60%}.draft-controls button,.history-step{white-space:nowrap}.layer-clipboard{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:-3px 0 10px}.layer-clipboard button{padding-inline:3px;white-space:nowrap}.history-preview{margin:12px 0}.history-preview .split-preview-paper canvas{width:min(100%,calc(46dvh * 4 / 3));box-shadow:none;cursor:default;touch-action:auto}.history-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin:8px 0}.history-position{display:block;margin:8px 0 15px;font-size:14px;color:var(--muted)}
+    .draft-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.draft-controls select,.draft-controls button,.layer-clipboard button,.history-step{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font-size:13px}.draft-controls select{min-width:0;max-width:60%}.draft-controls button,.history-step{white-space:nowrap}.layer-clipboard{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:-3px 0 10px}.layer-clipboard button{padding-inline:3px;white-space:nowrap}.history-preview{margin:12px 0}.history-preview .split-preview-paper canvas{width:min(100%,calc(46dvh * 4 / 3));box-shadow:none;cursor:default;touch-action:auto}.history-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin:8px 0}.history-position{display:block;margin:8px 0 15px;font-size:14px;color:var(--muted)}
     .cleanup-dialog{width:min(620px,calc(100% - 28px))}.cleanup-modes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-size:14px;font-weight:650}.cleanup-modes select,.cleanup-number input{padding:6px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}.cleanup-number{display:block;margin:10px 0}.cleanup-sensitivity{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cleanup-sensitivity[hidden]{display:none}.cleanup-sensitivity label{font-size:14px;font-weight:650}.cleanup-sensitivity output{float:right;font-variant-numeric:tabular-nums}.cleanup-toggle{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:13px}.cleanup-toggle input{accent-color:#47704d}.cleanup-stage{position:relative;width:min(100%,calc(44dvh * 4 / 3));background:white}.cleanup-preview .cleanup-stage canvas{width:100%;border-radius:0}.cleanup-stage .cleanup-highlight{position:absolute;inset:0;background:transparent;pointer-events:none}.cleanup-highlight.blink{animation:cleanup-blink 1.8s ease-in-out infinite}@keyframes cleanup-blink{0%,100%{opacity:1}50%{opacity:.12}}@media(prefers-reduced-motion:reduce){.cleanup-highlight.blink{animation:none}}
     @media(min-width:651px){.editor{grid-template-columns:100px minmax(0,1fr) 238px}}
     @media(min-width:651px) and (max-width:850px){.editor{grid-template-columns:84px minmax(0,1fr) 190px}}
@@ -94,6 +96,7 @@
           <div class="draft-controls">
             <select id="draft-branch" aria-label="下書きを切り替え"></select>
             <button id="open-history" type="button" aria-haspopup="dialog" disabled>描画履歴</button>
+            <button class="reset-button" id="open-reset" type="button" aria-haspopup="dialog">一からやり直す</button>
           </div>
           <figcaption><span>キャンバス</span><span>1200 × 900 px</span></figcaption>
           <canvas id="canvas" width="1200" height="900" aria-label="描画キャンバス">このブラウザーではキャンバスを表示できません。</canvas>
@@ -188,6 +191,15 @@
       <button class="split-confirm" id="fork-draft" type="button">この時点から描く</button>
     </div>
   </dialog>
+  <dialog class="split-dialog reset-dialog" id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-help">
+    <h2 id="reset-title">一からやり直しますか？</h2>
+    <p id="reset-help">このブラウザーに保存されたすべての下書き、分岐、レイヤー、描画履歴、色の履歴を削除し、描画設定を初期値に戻します。削除した下書きは元に戻せません。</p>
+    <p class="reset-error" id="reset-error" role="alert" hidden></p>
+    <div class="split-actions">
+      <form method="dialog"><button type="submit" autofocus>キャンセル</button></form>
+      <button class="reset-confirm" id="confirm-reset" type="button">すべて消してやり直す</button>
+    </div>
+  </dialog>
   <script>
     const get = (id) => document.getElementById(id);
     const canvas = get('canvas');
@@ -219,6 +231,8 @@
     const draftBranch = get('draft-branch');
     const openHistory = get('open-history');
     const historyDialog = get('history-dialog');
+    const resetDialog = get('reset-dialog');
+    const resetError = get('reset-error');
     const historyPosition = get('history-position');
     const historyPreview = get('history-preview').getContext('2d');
     const historyPrev = get('history-prev');
@@ -241,8 +255,10 @@
     const status = get('status');
     const toolButtons = Array.from(document.querySelectorAll('[data-tool]'));
     const storageKey = 'yohaku.canvas.v3';
+    const legacyStorageKeys = ['yohaku.canvas.v1', 'yohaku.canvas.v2'];
     const brushNames = { pen: 'ペン', marker: 'マーカー', eraser: '消しゴム' };
-    const brushOpacities = { pen: 100, marker: 35, eraser: 100 };
+    const defaultBrushOpacities = { pen: 100, marker: 35, eraser: 100 };
+    const brushOpacities = { ...defaultBrushOpacities };
     const palette = [
       ['黒', '#212925'], ['グレー', '#66746D'], ['赤', '#C84547'], ['オレンジ', '#E7793D'], ['黄色', '#E7B93D'], ['黄緑', '#95B84F'],
       ['緑', '#357B56'], ['水色', '#42A8AD'], ['青', '#3E6DB4'], ['紫', '#7758A2'], ['ピンク', '#D87499'], ['白', '#FFFFFF'],
@@ -275,7 +291,7 @@
     let layerClipboard = null;
     let historyFrame = null;
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem('yohaku.canvas.v2'));
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem(legacyStorageKeys[1]));
       if (Array.isArray(saved?.branches) && saved.branches.length && Array.isArray(saved.timeline)) {
         branches = saved.branches.map(({ actionIds, ...branch }) => ({
           ...branch, actions: actionIds.map((id) => saved.timeline[id]),
@@ -290,7 +306,7 @@
         position = actions.length;
         selectedLayerId = saved.selectedLayerId ?? 1;
       } else {
-        const previous = JSON.parse(localStorage.getItem('yohaku.canvas.v1'));
+        const previous = JSON.parse(localStorage.getItem(legacyStorageKeys[0]));
         if (Array.isArray(previous)) actions = previous;
         position = actions.length;
       }
@@ -841,6 +857,49 @@
       saveDraft();
     }
 
+    get('open-reset').addEventListener('click', () => {
+      if (drawing) return;
+      resetError.hidden = true;
+      resetDialog.showModal();
+    });
+    get('confirm-reset').addEventListener('click', () => {
+      try {
+        for (const key of [...legacyStorageKeys, storageKey]) localStorage.removeItem(key);
+      } catch {
+        resetError.textContent = '保存された下書きを削除できませんでした。';
+        resetError.hidden = false;
+        return;
+      }
+
+      actions = [];
+      position = 0;
+      selectedLayerId = 1;
+      nextLayerId = 2;
+      activeBranchId = 1;
+      branches = [{ id: activeBranchId, name: '元の下書き', actions, position, selectedLayerId }];
+      recentColors = [];
+      layerClipboard = null;
+      pasteLayer.disabled = true;
+      pasteLayer.removeAttribute('title');
+      cleanupIndices = [];
+      cleanupMask = [];
+      cleanupComponents = null;
+      get('cleanup-form').reset();
+      cleanupHighlight.canvas.classList.remove('blink');
+
+      Object.assign(brushOpacities, defaultBrushOpacities);
+      color.value = color.defaultValue;
+      width.value = width.defaultValue;
+      penStyle.value = 'regular';
+      eraserMode.value = 'partial';
+      updateColorHistory();
+      selectTool('pen');
+      updateBranchChoices();
+      replay();
+      resetDialog.close();
+      status.textContent = 'すべての下書きを削除し、初期状態に戻しました';
+    });
+
     const historyNames = {
       ...brushNames, line: '直線', rect: '四角', ellipse: '円・楕円',
       'add-layer': 'レイヤーを追加', 'delete-layer': 'レイヤーを削除',
@@ -1260,7 +1319,7 @@
       layerList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
     });
     document.addEventListener('keydown', (event) => {
-      if (splitDialog.open || cleanupDialog.open || historyDialog.open || event.altKey) return;
+      if (splitDialog.open || cleanupDialog.open || historyDialog.open || resetDialog.open || event.altKey) return;
       if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target instanceof HTMLSelectElement) return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
