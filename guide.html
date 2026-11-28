@@ -11,6 +11,7 @@
     .header{background:var(--pine);color:#f7fbf5}.header-inner,.layout,.footer-inner{width:min(1160px,calc(100% - 40px));margin:auto}.header-inner{display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:12px}.header a{color:inherit}.brand{font-weight:750;text-decoration:none;letter-spacing:.05em}.editor-link{background:#d8eead;color:#18372d!important;border-radius:7px;padding:6px 11px;text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
     .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:34px;padding:34px 0 44px;min-height:calc(100vh - 125px)}.side{min-width:0}.side nav{position:sticky;top:18px}.side h2{font-size:15px;margin:0 0 8px}.side ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.side a{display:block;padding:6px 9px;border-radius:6px;text-decoration:none;font-size:14px}.side a:hover,.side a[aria-current="page"]{background:var(--green)}.side a[aria-current="page"]{font-weight:750}.content{min-width:0}.breadcrumb{margin:0 0 8px;color:var(--muted);font-size:14px}.breadcrumb a{font-weight:650}.title{font-size:clamp(1.75rem,4vw,2.6rem);line-height:1.27;margin:0 0 12px;letter-spacing:.025em}.intro{margin:0 0 23px;color:var(--muted);max-width:65ch}.group h2{font-size:1.2rem;margin:24px 0 8px}.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.topic{display:grid;gap:4px;align-content:start;min-height:82px;padding:11px 14px;background:var(--white);border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none}.topic:hover{border-color:#6f947a;background:#f8fbf7}.topic strong{color:#214e32}.topic span{font-size:14px;color:var(--muted)}
     .card{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(13px,3vw,22px);margin:0 0 16px}.card h2{font-size:1.15rem;margin:0 0 10px}.preview{margin:0}.preview figcaption{color:var(--muted);font-size:14px;margin-top:9px}.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(148px,34%);gap:10px;padding:10px;border-radius:8px;background:#e6eee5;border:1px solid var(--line);align-items:start}.demo canvas{display:block;width:100%;height:auto;background:white;border:1px solid #cfdcce;border-radius:5px}.demo-panel{min-width:0;display:grid;gap:6px}.demo-row{padding:4px 7px;border:1px solid #c9d8c8;background:white;border-radius:5px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.demo-row:first-child{background:#d7ead2;font-weight:750}.demo-note{font-size:13px;color:var(--muted);margin:5px 0 0}.preview-buttons{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.preview-buttons button{font:inherit;font-size:14px;cursor:pointer;color:inherit;border:1px solid var(--line);background:white;border-radius:6px;padding:4px 10px}.preview-buttons [aria-pressed="true"]{background:var(--green);border-color:#a6c1a8;font-weight:700}.steps{margin:0;padding-left:1.35rem}.steps li+li{margin-top:5px}.note{color:var(--muted);border-left:3px solid #a5bd9f;padding-left:10px;margin:13px 0 0;font-size:14px}.topic-nav{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.topic-nav a{font-size:14px}.footer{border-top:1px solid var(--line);background:#f7faf6}.footer-inner{display:flex;flex-wrap:wrap;gap:7px 19px;padding:15px 0;font-size:14px}
+    .guide-intro-link{margin-bottom:20px}.intro-copy p{margin:0 0 13px}.intro-copy p:last-child{margin-bottom:0}.technical summary{color:#285538;font-weight:750;cursor:pointer}.technical summary:focus-visible{outline:2px solid #47752d;outline-offset:3px}.technical h3{font-size:1rem;margin:14px 0 3px}.technical p{margin:0}
     @media(max-width:780px){.layout{grid-template-columns:1fr;gap:24px;padding-top:22px}.side{order:2}.side ul{grid-template-columns:repeat(2,minmax(0,1fr))}.side ul li:first-child{grid-column:1/-1}}
     @media(max-width:490px){.layout,.header-inner,.footer-inner{width:calc(100% - 24px)}.toc{grid-template-columns:1fr}.topic{min-height:auto}.demo{grid-template-columns:1fr}.demo-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-note{grid-column:1/-1}.header-inner{min-height:56px}}
   </style>
@@ -23,6 +24,7 @@
   <script>
     const groups = ['描く・整える', 'レイヤーと下書き', '保存・お問い合わせ'];
     const topics = [
+      { id:'intro', title:'はじめに', intro:'絵描き実験場を作ったきっかけと、お問い合わせ先について。' },
       { id:'canvas', group:0, title:'キャンバスと基本操作', intro:'1200 × 900 px のキャンバスで描き、直前の操作を取り消したり、やり直したりできます。', panels:[['ペン','キャンバス 1200 × 900 px'],['取り消す','やり直す']], states:['描画中','取り消した後'], steps:['中央のキャンバスをドラッグして描きます。スマートフォンでは指でなぞれます。','上部の「取り消す」と「やり直す」で操作を前後できます。キーボードの Ctrl / ⌘ + Z でも取り消せます。'] },
       { id:'pens', group:0, title:'ペン・筆・鉛筆・マーカー', intro:'線の質感に合わせて描画ツールを選べます。', panels:[['ペンの種類','普通のペン','筆','鉛筆'],['マーカー','ペンの種類','筆を選択']], states:['ペンの比較','筆の線'], steps:['「ペン」のすぐ右にあるメニューから「普通のペン」「筆」「鉛筆」を選びます。','半透明の線を重ねたい場合は「マーカー」を選びます。'], note:'筆は線の両端が細くなり、鉛筆には粒のある薄い線が入ります。' },
       { id:'eraser', group:0, title:'消しゴム', intro:'触れた部分だけ消すか、ひと筆を丸ごと消すかを選べます。', panels:[['消しゴムの種類','触れた部分を消す'],['消しゴムの種類','触れた線を丸ごと消す']], states:['部分消し','線を丸ごと消す'], steps:['消しゴムボタンのすぐ右にあるメニューから種類を選びます。','消したい線をなぞります。片方の線だけに触れれば、丸ごと消すモードでも他の線は残ります。'], note:'部分消しは不透明度を下げて、線を薄くすることもできます。対象は選択中のレイヤーです。' },
@@ -37,6 +39,19 @@
       { id:'contact', group:2, title:'お問い合わせ・感想を送る', intro:'感想・使い方の質問・不具合報告はGoogleフォームで送れます。', panels:[['お問い合わせ・感想の内容','回答を入力','送信']], steps:['描画画面下部の「お問い合わせや感想などはこちら」を押します。','Googleフォームに内容を入力して「送信」を押します。不具合の場合は、起きる直前の操作が分かると確認しやすくなります。'] },
     ];
 
+    const technicalNotes = {
+      split: [
+        ['ひと筆ごとの描画データ', '描いた線は、座標の列と、ツールの種類（普通のペン・筆・鉛筆・マーカーなど）、色、太さ、不透明度を持つデータとして記録しています。'],
+        ['設定が一致する線をまとめる', 'これらの設定を組み合わせてグループを作ります。線画に移すグループはユーザーが選び、残りはラフに残ります。設定がすべて同じ線は同じ候補にまとまるため、この画面では一本ずつ振り分けられません。'],
+        ['Canvas 2Dで再描画する', '選択を変えると、ラフと線画を別々のキャンバスに描き直します。確定時も同じ振り分けを使い、消しゴムの操作は両方のレイヤーに反映します。図形はラフに残ります。'],
+      ],
+      cleanup: [
+        ['つながっているピクセルを調べる', 'Canvas 2Dから選択中のレイヤーの表示結果を読み取り、上下左右と斜めにつながるピクセルを一つのまとまりにします。消しゴムで長い線が途切れていれば、離れた破片を個別に判定できます。'],
+        ['機械学習で薄さと短さを採点する', '白い背景に対する濃さ、まとまりの広がり、透明度を考慮した面積を数値化します。人工的に作った特徴データで学習したロジスティック回帰モデルが、薄い線らしさと短い線らしさを別々に採点します。解析はブラウザー内で行います。'],
+        ['感度で候補を絞り、確定時に消す', '感度を上げると候補に入る基準が下がり、0%でその条件がオフになります。どちらかの基準を満たす候補を点滅表示し、確定すると該当するピクセルを消します。意図して描いた点も候補に入る場合があります。'],
+      ],
+    };
+
     const node = (tag, content, className) => {
       const element = document.createElement(tag);
       if (content) element.textContent = content;
@@ -45,6 +60,9 @@
     };
     const pageLink = (topic, label = topic.title) => Object.assign(node('a', label), { href:`guide.html?topic=${topic.id}` });
     const tocLink = (label = 'ガイドの目次') => Object.assign(node('a', label), { href:'guide.html' });
+    const feedbackLink = (label) => Object.assign(node('a', label), {
+      href:document.querySelector('.footer a[target]').href, target:'_blank', rel:'noopener',
+    });
     const page = new URLSearchParams(location.search).get('topic');
     const selected = topics.find((topic) => topic.id === page);
     const navItems = [tocLink('すべての項目'), ...topics.map((topic) => pageLink(topic))];
@@ -136,31 +154,62 @@
       card.append(figure);update(0);return card;
     }
 
+    function makeIntro() {
+      const card = node('section', null, 'card intro-copy');
+      const contact = node('p','なにかあればフォームまでお願いします→');
+      contact.append(feedbackLink('お問い合わせや感想などはこちら'));
+      card.append(
+        node('p','このサイトは、SNSで見かける「AIはイラスト学習ではなく、クリエイターがより効率的に作業できるようなツールとして使えるようにしてほしい」という声が気になり、クリエイターが求めていそうなものを考えてAIに指示出して作らせただけのサイトです。'),
+        node('p','技術やアイデアに関して、被ってたらごめんなさい、すぐ消します。'),
+        contact,
+      );
+      return card;
+    }
+
+    function makeTechnicalNotes(sections) {
+      const details = node('details',null,'card technical');
+      details.append(node('summary','使っている技術'));
+      for (const [heading, explanation] of sections) details.append(node('h3',heading),node('p',explanation));
+      return details;
+    }
+
+    function makeTocCard(topic) {
+      const link = pageLink(topic);
+      link.className = 'topic';
+      link.replaceChildren(node('strong',topic.title),node('span',topic.intro));
+      return link;
+    }
+
     const main = document.getElementById('guide-content');
     if (selected) {
       document.title = `${selected.title}｜絵描き実験場のガイド`;
       const breadcrumb = node('p',null,'breadcrumb'); breadcrumb.append(tocLink());
-      const use = node('section',null,'card');
-      const steps = node('ol',null,'steps'); steps.append(...selected.steps.map((step) => node('li',step)));
-      use.append(node('h2','使い方'),steps);
-      if (selected.note) use.append(node('p',selected.note,'note'));
-      if (selected.id === 'contact') use.append(Object.assign(node('a','Googleフォームを開く'),{
-        href:document.querySelector('.footer a[target]').href,target:'_blank',rel:'noopener',
-      }));
+      main.append(breadcrumb,node('h1',selected.title,'title'));
+      if (selected.id === 'intro') {
+        main.append(makeIntro());
+      } else {
+        const use = node('section',null,'card');
+        const steps = node('ol',null,'steps'); steps.append(...selected.steps.map((step) => node('li',step)));
+        use.append(node('h2','使い方'),steps);
+        if (selected.note) use.append(node('p',selected.note,'note'));
+        if (selected.id === 'contact') use.append(feedbackLink('Googleフォームを開く'));
+        main.append(node('p',selected.intro,'intro'),makePreview(selected),use);
+        if (technicalNotes[selected.id]) main.append(makeTechnicalNotes(technicalNotes[selected.id]));
+      }
       const index = topics.indexOf(selected);
       const topicNav = node('nav',null,'topic-nav'); topicNav.setAttribute('aria-label','前後の項目');
       if (index > 0) topicNav.append(pageLink(topics[index-1],`前へ　${topics[index-1].title}`));
       if (index + 1 < topics.length) topicNav.append(pageLink(topics[index+1],`次へ　${topics[index+1].title}`));
-      main.append(breadcrumb,node('h1',selected.title,'title'),node('p',selected.intro,'intro'),makePreview(selected),use,topicNav);
+      main.append(topicNav);
     } else {
       main.append(node('h1','サイトの利用方法ガイド','title'),node('p','知りたい機能を選ぶと、操作手順と画面プレビューを確認できます。','intro'));
+      const introLink = makeTocCard(topics[0]);
+      introLink.classList.add('guide-intro-link');
+      main.append(introLink);
       groups.forEach((name,index) => {
         const section = node('section',null,'group');
         const list = node('div',null,'toc');
-        for (const topic of topics.filter((item) => item.group === index)) {
-          const link = pageLink(topic); link.className = 'topic';
-          link.replaceChildren(node('strong',topic.title),node('span',topic.intro)); list.append(link);
-        }
+        list.append(...topics.filter((item) => item.group === index).map(makeTocCard));
         section.append(node('h2',name),list); main.append(section);
       });
     }
