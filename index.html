@@ -40,6 +40,7 @@
     @media(max-width:850px){.editor{grid-template-columns:68px minmax(0,1fr) 190px}.settings{padding:22px 13px}.toolbar{padding-inline:6px}.workspace{padding-inline:20px}.palette{gap:5px}}
     @media(max-width:650px){.app{grid-template-rows:57px 1fr auto}.header{padding:0 12px;gap:8px}.brand-text small{display:none}.brand strong{font-size:18px}.brand-mark{width:33px;height:33px}.header-actions{gap:5px}.header button{height:34px;padding-inline:7px}.header .download{margin-left:1px;padding-inline:8px;font-size:13px}.editor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(270px,1fr) auto}.toolbar{flex-direction:row;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line);padding:5px 6px;gap:3px}.tool{flex:1;min-height:46px;font-size:11px}.tool-divider{height:25px;width:0;border-top:0;border-left:1px solid var(--line);margin:auto 0}.workspace{padding:20px 12px}.paper{width:min(100%,520px)}.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;border-left:0;border-top:1px solid var(--line);padding:13px 12px}.setting{padding:0;border:0}.setting:last-child{grid-column:1/-1}.setting-title{margin-bottom:5px}.brush-preview{display:none}.palette{margin-top:8px}.color-field{height:38px}.color-field input{height:25px}footer{min-height:34px;padding:6px 12px}.shortcuts{display:none}}
     @media(max-width:650px){.layers{grid-column:1/-1}.layer-list{max-height:155px}}
+    .footer-meta{display:flex;align-items:center;gap:12px}.version-link{white-space:nowrap;color:inherit;font-variant-numeric:tabular-nums;text-underline-offset:2px}
     @media(min-width:651px){.editor{grid-template-columns:100px minmax(0,1fr) 238px}}
     @media(min-width:651px) and (max-width:850px){.editor{grid-template-columns:84px minmax(0,1fr) 190px}}
     @media(max-width:650px){.tool-with-choice{flex:1.55}.tool-choice{width:20px}.tool-choice::after{left:6px}}
@@ -127,7 +128,7 @@
         <section class="setting"><button class="clear" id="clear" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>選択中のレイヤーを消去</button></section>
       </aside>
     </main>
-    <footer><span class="status" role="status"><span class="status-mark" aria-hidden="true"></span><span id="status">このブラウザーに自動保存</span></span><span class="shortcuts"><kbd>B</kbd> ペン　<kbd>E</kbd> 消しゴム　<kbd>Ctrl / ⌘ Z</kbd> 取り消す</span></footer>
+    <footer><span class="status" role="status"><span class="status-mark" aria-hidden="true"></span><span id="status">このブラウザーに自動保存</span></span><span class="footer-meta"><span class="shortcuts"><kbd>B</kbd> ペン　<kbd>E</kbd> 消しゴム　<kbd>Ctrl / ⌘ Z</kbd> 取り消す</span><a class="version-link" href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.0.0" target="_blank" rel="noopener">v1.0.0</a></span></footer>
   </div>
   <dialog class="split-dialog" id="split-dialog" aria-labelledby="split-title" aria-describedby="split-help">
     <h2 id="split-title">ラフと線画に分割</h2>
