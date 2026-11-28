@@ -12,6 +12,7 @@
     .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:34px;padding:34px 0 44px;min-height:calc(100vh - 125px)}.side{min-width:0}.side nav{position:sticky;top:18px}.side h2{font-size:15px;margin:0 0 8px}.side ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}.side a{display:block;padding:6px 9px;border-radius:6px;text-decoration:none;font-size:14px}.side a:hover,.side a[aria-current="page"]{background:var(--green)}.side a[aria-current="page"]{font-weight:750}.content{min-width:0}.breadcrumb{margin:0 0 8px;color:var(--muted);font-size:14px}.breadcrumb a{font-weight:650}.title{font-size:clamp(1.75rem,4vw,2.6rem);line-height:1.27;margin:0 0 12px;letter-spacing:.025em}.intro{margin:0 0 23px;color:var(--muted);max-width:65ch}.group h2{font-size:1.2rem;margin:24px 0 8px}.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.topic{display:grid;gap:4px;align-content:start;min-height:82px;padding:11px 14px;background:var(--white);border:1px solid var(--line);border-radius:8px;color:inherit;text-decoration:none}.topic:hover{border-color:#6f947a;background:#f8fbf7}.topic strong{color:#214e32}.topic span{font-size:14px;color:var(--muted)}
     .card{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(13px,3vw,22px);margin:0 0 16px}.card h2{font-size:1.15rem;margin:0 0 10px}.preview{margin:0}.preview figcaption{color:var(--muted);font-size:14px;margin-top:9px}.demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(148px,34%);gap:10px;padding:10px;border-radius:8px;background:#e6eee5;border:1px solid var(--line);align-items:start}.demo canvas{display:block;width:100%;height:auto;background:white;border:1px solid #cfdcce;border-radius:5px}.demo-panel{min-width:0;display:grid;gap:6px}.demo-row{padding:4px 7px;border:1px solid #c9d8c8;background:white;border-radius:5px;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.demo-row:first-child{background:#d7ead2;font-weight:750}.demo-note{font-size:13px;color:var(--muted);margin:5px 0 0}.preview-buttons{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}.preview-buttons button{font:inherit;font-size:14px;cursor:pointer;color:inherit;border:1px solid var(--line);background:white;border-radius:6px;padding:4px 10px}.preview-buttons [aria-pressed="true"]{background:var(--green);border-color:#a6c1a8;font-weight:700}.steps{margin:0;padding-left:1.35rem}.steps li+li{margin-top:5px}.note{color:var(--muted);border-left:3px solid #a5bd9f;padding-left:10px;margin:13px 0 0;font-size:14px}.topic-nav{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.topic-nav a{font-size:14px}.footer{border-top:1px solid var(--line);background:#f7faf6}.footer-inner{display:flex;flex-wrap:wrap;gap:7px 19px;padding:15px 0;font-size:14px}
     .guide-intro-link{margin-bottom:20px}.intro-copy p{margin:0 0 13px}.intro-copy p:last-child{margin-bottom:0}.technical summary{color:#285538;font-weight:750;cursor:pointer}.technical summary:focus-visible{outline:2px solid #47752d;outline-offset:3px}.technical h3{font-size:1rem;margin:14px 0 3px}.technical p{margin:0}
+    .release-entry+.release-entry{border-top:1px solid var(--line);margin-top:15px;padding-top:15px}.release-entry h3{font-size:1rem;margin:0 0 5px}.release-entry ul{margin:0;padding-left:1.35rem}.release-entry li+li{margin-top:4px}.release-label{margin-left:8px;color:var(--muted);font-size:.8rem;font-weight:400}
     @media(max-width:780px){.layout{grid-template-columns:1fr;gap:24px;padding-top:22px}.side{order:2}.side ul{grid-template-columns:repeat(2,minmax(0,1fr))}.side ul li:first-child{grid-column:1/-1}}
     @media(max-width:490px){.layout,.header-inner,.footer-inner{width:calc(100% - 24px)}.toc{grid-template-columns:1fr}.topic{min-height:auto}.demo{grid-template-columns:1fr}.demo-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-note{grid-column:1/-1}.header-inner{min-height:56px}}
   </style>
@@ -21,10 +22,58 @@
   <header class="header"><div class="header-inner"><a class="brand" href="guide.html">絵描き実験場</a><a class="editor-link" href="./">描画画面へ</a></div></header>
   <div class="layout"><aside class="side"><nav aria-labelledby="guide-nav-title"><h2 id="guide-nav-title">ガイドの目次</h2><ul id="guide-nav"></ul></nav></aside><main class="content" id="guide-content"></main></div>
   <footer class="footer"><div class="footer-inner"><a href="guide.html">ガイドの目次</a><a href="./">描画画面へ</a><a href="https://docs.google.com/forms/d/e/1FAIpQLScTg1T4vIKmNAAFqjQ_BE5d18Cew40FANGSJ4vmYP9MWGNxfg/viewform" target="_blank" rel="noopener">お問い合わせや感想などはこちら</a></div></footer>
+  <template id="intro-content">
+    <section class="card intro-copy" aria-label="サイトについて">
+      <p>このサイトは、SNSで見かける「AIはイラスト学習ではなく、クリエイターがより効率的に作業できるようなツールとして使えるようにしてほしい」という声が気になり、クリエイターが求めていそうなものを考えてAIに指示出して作らせただけのお遊びのサイトです。<br>
+        AIによるイラスト学習の設定はしていません（やる意味がないので）。<br>
+        技術やアイデアに関しては、被ってたらごめんなさい。</p>
+      <p>この技術が使えるのかどうか、使わない/使えない理由があるのかを知りたいと思っています。<br>
+        技術やサイトに関する意見や感想など、なにかあればこちらのフォームまでお願いします→<a href="https://docs.google.com/forms/d/e/1FAIpQLScTg1T4vIKmNAAFqjQ_BE5d18Cew40FANGSJ4vmYP9MWGNxfg/viewform" target="_blank" rel="noopener">お問い合わせや感想などはこちら</a></p>
+    </section>
+
+    <section class="card intro-copy" aria-labelledby="admin-notes-title">
+      <h2 id="admin-notes-title">管理者の所感</h2>
+      <!-- 管理者メモ：下の段落を書き換えてください。段落を追加するときは <p>本文</p> を追記します。 -->
+      <p>所感は準備中です。</p>
+    </section>
+
+    <section class="card" aria-labelledby="release-notes-title">
+      <h2 id="release-notes-title">アップデート履歴</h2>
+      <!-- 新しいバージョンは、ここから下に article を追加します。 -->
+      <article class="release-entry">
+        <h3>v1.3.0<span class="release-label">サイト表記</span></h3>
+        <ul>
+          <li>手のひら・下地移動・バケツ・投げ縄を追加。バケツのすき間補正や、投げ縄での移動・拡縮・回転に対応。</li>
+          <li>キャンバスのサイズ変更、PNG保存時のファイル名指定、すべての下書きを初期化する機能を追加。</li>
+          <li>利用ガイドを追加し、機能の使い方と一部の技術解説を掲載。</li>
+        </ul>
+      </article>
+      <article class="release-entry">
+        <h3><a href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.2.0">v1.2.0</a></h3>
+        <ul>
+          <li>不要線の候補をAIで検出する機能を追加。線の薄さと短さの感度を調整し、候補と削除後の状態を確認できるように変更。</li>
+        </ul>
+      </article>
+      <article class="release-entry">
+        <h3><a href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.1.0">v1.1.0</a></h3>
+        <ul>
+          <li>描画履歴のプレビューと、途中から別の下書きを作る機能を追加。</li>
+          <li>レイヤーのコピーとペーストを追加。</li>
+        </ul>
+      </article>
+      <article class="release-entry">
+        <h3><a href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.0.0">v1.0.0</a></h3>
+        <ul>
+          <li>ペン・消しゴム・図形、レイヤー操作、取り消し・やり直し、PNG保存と下書きの自動保存を実装。</li>
+          <li>描画設定に基づくラフと線画の分割、小さい線や点をまとめて消す機能を実装。</li>
+        </ul>
+      </article>
+    </section>
+  </template>
   <script>
     const groups = ['描く・整える', 'レイヤーと下書き', '保存・お問い合わせ'];
     const topics = [
-      { id:'intro', title:'はじめに', intro:'絵描き実験場を作ったきっかけと、お問い合わせ先について。' },
+      { id:'intro', title:'はじめに', intro:'絵描き実験場を作ったきっかけ、管理者の所感、アップデート履歴。' },
       { id:'canvas', group:0, title:'キャンバスと基本操作', intro:'キャンバスの幅と高さを変更でき、描画やサイズ変更を取り消したり、やり直したりできます。', panels:[['ペン','キャンバス 1200 × 900 px'],['取り消す','やり直す']], states:['描画中','取り消した後'], steps:['中央のキャンバスをドラッグして描きます。スマートフォンでは指でなぞれます。','キャンバス上部の「サイズ変更」を押し、幅と高さを1〜4096 pxの範囲で入力します。初期サイズは1200 × 900 pxです。絵の大きさはそのままで、縮めると右端・下端のはみ出した部分が切り取られます。','上部の「取り消す」と「やり直す」で操作を前後できます。キーボードの Ctrl / ⌘ + Z でも取り消せます。'] },
       { id:'pens', group:0, title:'ペン・筆・鉛筆・マーカー', intro:'線の質感に合わせて描画ツールを選べます。', panels:[['ペンの種類','普通のペン','筆','鉛筆'],['マーカー','ペンの種類','筆を選択']], states:['ペンの比較','筆の線'], steps:['「ペン」のすぐ右にあるメニューから「普通のペン」「筆」「鉛筆」を選びます。','半透明の線を重ねたい場合は「マーカー」を選びます。'], note:'筆は線の両端が細くなり、鉛筆には粒のある薄い線が入ります。' },
       { id:'eraser', group:0, title:'消しゴム', intro:'触れた部分だけ消すか、ひと筆を丸ごと消すかを選べます。', panels:[['消しゴムの種類','触れた部分を消す'],['消しゴムの種類','触れた線を丸ごと消す']], states:['部分消し','線を丸ごと消す'], steps:['消しゴムボタンのすぐ右にあるメニューから種類を選びます。','消したい線をなぞります。片方の線だけに触れれば、丸ごと消すモードでも他の線は残ります。'], note:'部分消しは不透明度を下げて、線を薄くすることもできます。対象は選択中のレイヤーです。' },
@@ -191,18 +240,6 @@
       card.append(figure);update(0);return card;
     }
 
-    function makeIntro() {
-      const card = node('section', null, 'card intro-copy');
-      const contact = node('p','なにかあればフォームまでお願いします→');
-      contact.append(feedbackLink('お問い合わせや感想などはこちら'));
-      card.append(
-        node('p','このサイトは、SNSで見かける「AIはイラスト学習ではなく、クリエイターがより効率的に作業できるようなツールとして使えるようにしてほしい」という声が気になり、クリエイターが求めていそうなものを考えてAIに指示出して作らせただけのサイトです。'),
-        node('p','技術やアイデアに関して、特に制限とか設けません（使っちゃダメとか言いません）。被ってたらごめんなさい。'),
-        contact,
-      );
-      return card;
-    }
-
     function makeTechnicalNotes(sections) {
       const details = node('details',null,'card technical');
       details.append(node('summary','使っている技術'));
@@ -223,7 +260,7 @@
       const breadcrumb = node('p',null,'breadcrumb'); breadcrumb.append(tocLink());
       main.append(breadcrumb,node('h1',selected.title,'title'));
       if (selected.id === 'intro') {
-        main.append(makeIntro());
+        main.append(document.getElementById('intro-content').content.cloneNode(true));
       } else {
         const use = node('section',null,'card');
         const steps = node('ol',null,'steps'); steps.append(...selected.steps.map((step) => node('li',step)));
