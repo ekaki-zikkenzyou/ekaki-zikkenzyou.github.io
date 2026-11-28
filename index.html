@@ -32,6 +32,8 @@
     .split-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.split-preview figure{min-width:0;margin:0}.split-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.split-preview-paper{display:grid;place-items:center;overflow:hidden;background:white;border:1px solid var(--line);border-radius:7px}.split-preview canvas{width:min(100%,calc(30dvh * 4 / 3));background:transparent;border-radius:0;box-shadow:none;cursor:default;touch-action:auto}
     .split-profiles{display:grid;gap:5px;max-height:min(33dvh,260px);overflow:auto;padding:4px;margin:0 -4px}.split-profile{display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 8px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px;cursor:pointer}.split-profile input{flex:none;margin:0;accent-color:#47704d}.profile-color{width:17px;height:17px;flex:none;border:1px solid #0002;border-radius:5px}.profile-count{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--muted)}
     .split-actions{display:flex;justify-content:flex-end;gap:8px}.split-actions button{min-height:38px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:650}.split-actions .split-confirm{background:#e3efda;border-color:#cbdcc0}
+    .layer-row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rename-dialog{width:min(380px,calc(100% - 28px))}.rename-dialog label{display:grid;gap:6px;margin:13px 0;font-size:14px;font-weight:650}.rename-dialog input{min-width:0;width:100%;min-height:40px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink)}
     footer{display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px}.status{gap:7px}.status-mark{width:7px;height:7px;border-radius:50%;background:#668d57;flex:none}.shortcuts{white-space:nowrap}kbd{font:inherit;color:#31483a;background:#e9eee9;border-radius:3px;padding:1px 4px;margin:0 2px}
     @media(max-width:850px){.editor{grid-template-columns:68px minmax(0,1fr) 190px}.settings{padding:22px 13px}.toolbar{padding-inline:6px}.workspace{padding-inline:20px}.palette{gap:5px}}
     @media(max-width:650px){.app{grid-template-rows:57px 1fr auto}.header{padding:0 12px;gap:8px}.brand-text small{display:none}.brand strong{font-size:18px}.brand-mark{width:33px;height:33px}.header-actions{gap:5px}.header button{height:34px;padding-inline:7px}.header .download{margin-left:1px;padding-inline:8px;font-size:13px}.editor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(270px,1fr) auto}.toolbar{flex-direction:row;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line);padding:5px 6px;gap:3px}.tool{flex:1;min-height:46px;font-size:11px}.tool-divider{height:25px;width:0;border-top:0;border-left:1px solid var(--line);margin:auto 0}.workspace{padding:20px 12px}.paper{width:min(100%,520px)}.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;border-left:0;border-top:1px solid var(--line);padding:13px 12px}.setting{padding:0;border:0}.setting:last-child{grid-column:1/-1}.setting-title{margin-bottom:5px}.brush-preview{display:none}.palette{margin-top:8px}.color-field{height:38px}.color-field input{height:25px}footer{min-height:34px;padding:6px 12px}.shortcuts{display:none}}
@@ -98,6 +100,7 @@
             <h2 id="layers-title">レイヤー</h2>
             <div class="layer-actions">
               <button class="layer-action" id="add-layer" type="button" title="レイヤーを追加" aria-label="レイヤーを追加"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg></button>
+              <button class="layer-action" id="rename-layer" type="button" title="レイヤー名を変更" aria-label="レイヤー名を変更" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></button>
               <button class="layer-action" id="delete-layer" type="button" title="選択中のレイヤーを削除" aria-label="選択中のレイヤーを削除" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
             </div>
           </div>
@@ -125,6 +128,16 @@
       <button class="split-confirm" id="confirm-split" type="button" disabled>選んだ線を分割</button>
     </div>
   </dialog>
+  <dialog class="split-dialog rename-dialog" id="rename-dialog" aria-labelledby="rename-title">
+    <h2 id="rename-title">レイヤー名を変更</h2>
+    <form id="rename-form">
+      <label for="layer-name">レイヤー名<input id="layer-name" type="text" maxlength="60" required autofocus></label>
+      <div class="split-actions">
+        <button id="cancel-rename" type="button">キャンセル</button>
+        <button class="split-confirm" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
   <script>
     const get = (id) => document.getElementById(id);
     const canvas = get('canvas');
@@ -140,6 +153,9 @@
     const clear = get('clear');
     const layerList = get('layer-list');
     const addLayer = get('add-layer');
+    const renameLayer = get('rename-layer');
+    const renameDialog = get('rename-dialog');
+    const layerName = get('layer-name');
     const deleteLayer = get('delete-layer');
     const opacity = get('opacity');
     const brushOpacity = get('brush-opacity');
@@ -303,7 +319,7 @@
       const strokes = layer.strokes;
       const lineArt = createLayer(newLayerId, `線画 ${newLayerId}`, layer.opacity);
       lineArt.visible = layer.visible;
-      layer.name = `ラフ ${layer.id}`;
+      if (!layer.hasCustomName) layer.name = `ラフ ${layer.id}`;
       clearLayer(layer);
       routeSplitStrokes(strokes, profiles,
         (action) => drawOnLayer(layer, action), (action) => drawOnLayer(lineArt, action));
@@ -325,6 +341,9 @@
         layer.opacity = action.opacity;
       } else if (tool === 'visibility') {
         layer.visible = action.visible;
+      } else if (tool === 'rename-layer') {
+        layer.name = action.name;
+        layer.hasCustomName = true;
       } else if (tool === 'clear') {
         clearLayer(layer);
       } else if (tool === 'split-layer') {
@@ -372,6 +391,7 @@
         button.type = 'button';
         button.className = 'layer-row';
         button.dataset.layerId = layer.id;
+        button.title = layer.name;
         button.setAttribute('aria-pressed', layer.id === selectedLayerId);
         const label = document.createElement('span');
         label.textContent = layer.name;
@@ -450,7 +470,7 @@
       actions.splice(position, actions.length - position, action);
       position++;
       applyAction(action);
-      if (['add-layer', 'delete-layer', 'opacity', 'split-layer'].includes(action.tool)) updateLayers();
+      if (['add-layer', 'delete-layer', 'opacity', 'rename-layer', 'split-layer'].includes(action.tool)) updateLayers();
       showDraft();
       updateHistory();
       saveDraft();
@@ -529,6 +549,26 @@
     undo.addEventListener('click', () => stepHistory(-1));
     redo.addEventListener('click', () => stepHistory(1));
     clear.addEventListener('click', () => { if (!drawing) commit({ tool: 'clear', layerId: selectedLayerId }); });
+    renameLayer.addEventListener('click', () => {
+      if (drawing) return;
+      layerName.setCustomValidity('');
+      layerName.value = selectedLayer().name;
+      renameDialog.showModal();
+      layerName.select();
+    });
+    get('cancel-rename').addEventListener('click', () => renameDialog.close());
+    layerName.addEventListener('input', () => layerName.setCustomValidity(''));
+    get('rename-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = layerName.value.trim();
+      if (!name) {
+        layerName.setCustomValidity('レイヤー名を入力してください');
+        layerName.reportValidity();
+        return;
+      }
+      renameDialog.close();
+      if (name !== selectedLayer().name) commit({ tool: 'rename-layer', layerId: selectedLayerId, name });
+    });
     addLayer.addEventListener('click', () => {
       if (drawing) return;
       selectedLayerId = nextLayerId++;
@@ -617,7 +657,7 @@
       layerList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
     });
     document.addEventListener('keydown', (event) => {
-      if (splitDialog.open || event.altKey) return;
+      if (splitDialog.open || renameDialog.open || event.altKey) return;
       if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
