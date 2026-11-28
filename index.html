@@ -35,6 +35,7 @@
     .split-actions{display:flex;justify-content:flex-end;gap:8px}.split-actions button{min-height:38px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:650}.split-actions .split-confirm{background:#e3efda;border-color:#cbdcc0}
     .layer-row span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .rename-dialog{width:min(380px,calc(100% - 28px))}.rename-dialog label{display:grid;gap:6px;margin:13px 0;font-size:14px;font-weight:650}.rename-dialog input{min-width:0;width:100%;min-height:40px;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink)}
+    .layer-name-input{width:100%;min-width:0;min-height:35px;padding:5px 8px;border:1px solid #47752d;border-radius:7px;background:white;color:var(--ink);font-size:13px}.color-history-heading{margin-top:14px!important}.color-history-empty{margin:6px 0 0;color:var(--muted);font-size:12px}.cleanup-preview{margin:0 0 12px}.cleanup-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.cleanup-preview canvas{width:min(100%,calc(30dvh * 4 / 3));box-shadow:none;cursor:default;touch-action:auto}.cleanup-button{margin-top:7px}
     footer{display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px}.status{gap:7px}.status-mark{width:7px;height:7px;border-radius:50%;background:#668d57;flex:none}.shortcuts{white-space:nowrap}kbd{font:inherit;color:#31483a;background:#e9eee9;border-radius:3px;padding:1px 4px;margin:0 2px}
     @media(max-width:850px){.editor{grid-template-columns:68px minmax(0,1fr) 190px}.settings{padding:22px 13px}.toolbar{padding-inline:6px}.workspace{padding-inline:20px}.palette{gap:5px}}
     @media(max-width:650px){.app{grid-template-rows:57px 1fr auto}.header{padding:0 12px;gap:8px}.brand-text small{display:none}.brand strong{font-size:18px}.brand-mark{width:33px;height:33px}.header-actions{gap:5px}.header button{height:34px;padding-inline:7px}.header .download{margin-left:1px;padding-inline:8px;font-size:13px}.editor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(270px,1fr) auto}.toolbar{flex-direction:row;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line);padding:5px 6px;gap:3px}.tool{flex:1;min-height:46px;font-size:11px}.tool-divider{height:25px;width:0;border-top:0;border-left:1px solid var(--line);margin:auto 0}.workspace{padding:20px 12px}.paper{width:min(100%,520px)}.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;border-left:0;border-top:1px solid var(--line);padding:13px 12px}.setting{padding:0;border:0}.setting:last-child{grid-column:1/-1}.setting-title{margin-bottom:5px}.brush-preview{display:none}.palette{margin-top:8px}.color-field{height:38px}.color-field input{height:25px}footer{min-height:34px;padding:6px 12px}.shortcuts{display:none}}
@@ -95,6 +96,9 @@
           <div class="setting-title"><h2>描画色</h2></div>
           <label class="color-field"><input id="color" type="color" value="#212925" aria-label="描画色を選ぶ"><output id="color-value" for="color">#212925</output></label>
           <div id="palette" class="palette" role="group" aria-label="カラーパレット"></div>
+          <h2 class="color-history-heading" id="color-history-title">色の履歴</h2>
+          <div id="color-history" class="palette" role="group" aria-labelledby="color-history-title"></div>
+          <p id="color-history-empty" class="color-history-empty">描画に使った色がここに並びます。</p>
         </section>
         <section class="setting">
           <div class="setting-title"><h2><label for="width">線の太さ</label></h2><output id="width-value" for="width">7 px</output></div>
@@ -110,7 +114,7 @@
             <h2 id="layers-title">レイヤー</h2>
             <div class="layer-actions">
               <button class="layer-action" id="add-layer" type="button" title="レイヤーを追加" aria-label="レイヤーを追加"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg></button>
-              <button class="layer-action" id="rename-layer" type="button" title="レイヤー名を変更" aria-label="レイヤー名を変更" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></button>
+              <button class="layer-action" id="rename-layer" type="button" title="レイヤー名を変更" aria-label="レイヤー名を変更"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg></button>
               <button class="layer-action" id="delete-layer" type="button" title="選択中のレイヤーを削除" aria-label="選択中のレイヤーを削除" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
             </div>
           </div>
@@ -118,6 +122,7 @@
           <div class="setting-title"><label class="opacity-label" for="opacity">レイヤーの不透明度</label><output id="opacity-value" for="opacity">100%</output></div>
           <input class="range" id="opacity" type="range" min="0" max="100" step="1" value="100">
           <button class="clear layer-split" id="split-layer" type="button" aria-haspopup="dialog" disabled>ラフと線画に分割</button>
+          <button class="clear cleanup-button" id="cleanup-layer" type="button" aria-haspopup="dialog" disabled>小さな線・点を消す</button>
         </section>
         <section class="setting"><button class="clear" id="clear" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>選択中のレイヤーを消去</button></section>
       </aside>
@@ -138,13 +143,16 @@
       <button class="split-confirm" id="confirm-split" type="button" disabled>選んだ線を分割</button>
     </div>
   </dialog>
-  <dialog class="split-dialog rename-dialog" id="rename-dialog" aria-labelledby="rename-title">
-    <h2 id="rename-title">レイヤー名を変更</h2>
-    <form id="rename-form">
-      <label for="layer-name">レイヤー名<input id="layer-name" type="text" maxlength="60" required autofocus></label>
+  <dialog class="split-dialog rename-dialog" id="cleanup-dialog" aria-labelledby="cleanup-title" aria-describedby="cleanup-help">
+    <h2 id="cleanup-title">小さな線・点を消す</h2>
+    <p id="cleanup-help">選択中のレイヤーで、線の太さを含む幅と高さが指定サイズ以下の描画を消します。</p>
+    <form id="cleanup-form">
+      <label for="cleanup-size">最大サイズ（px）<input id="cleanup-size" type="number" min="1" step="1" value="3" required autofocus></label>
+      <figure class="cleanup-preview"><figcaption>削除後のレイヤー</figcaption><div class="split-preview-paper"><canvas id="cleanup-preview" width="1200" height="900" aria-label="小さな線や点を消した後のプレビュー"></canvas></div></figure>
+      <p id="cleanup-summary" role="status"></p>
       <div class="split-actions">
-        <button id="cancel-rename" type="button">キャンセル</button>
-        <button class="split-confirm" type="submit">保存</button>
+        <button id="cancel-cleanup" type="button">キャンセル</button>
+        <button class="split-confirm" id="confirm-cleanup" type="submit" disabled>まとめて消す</button>
       </div>
     </form>
   </dialog>
@@ -164,8 +172,12 @@
     const layerList = get('layer-list');
     const addLayer = get('add-layer');
     const renameLayer = get('rename-layer');
-    const renameDialog = get('rename-dialog');
-    const layerName = get('layer-name');
+    const cleanupLayer = get('cleanup-layer');
+    const cleanupDialog = get('cleanup-dialog');
+    const cleanupSize = get('cleanup-size');
+    const cleanupPreview = get('cleanup-preview').getContext('2d');
+    const confirmCleanup = get('confirm-cleanup');
+    const colorHistory = get('color-history');
     const deleteLayer = get('delete-layer');
     const opacity = get('opacity');
     const brushOpacity = get('brush-opacity');
@@ -208,6 +220,8 @@
     let selectedLayerId = 1;
     let nextLayerId = 2;
     let opacityPreview = null;
+    let recentColors = [];
+    let cleanupIndices = [];
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey));
       if (Array.isArray(saved?.actions)) {
@@ -222,6 +236,10 @@
         if (Array.isArray(previous)) actions = previous;
       }
       position = actions.length;
+      const colors = Array.isArray(saved?.recentColors) ? saved.recentColors : actions.slice().reverse()
+        .filter((action) => action.tool !== 'eraser' && action.color).map((action) => action.color);
+      recentColors = [...new Set(colors.filter((hex) => typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex))
+        .map((hex) => hex.toUpperCase()))].slice(0, 12);
       for (const action of actions) {
         if (action.tool === 'add-layer') nextLayerId = Math.max(nextLayerId, action.layerId + 1);
         if (action.tool === 'split-layer') nextLayerId = Math.max(nextLayerId, action.newLayerId + 1);
@@ -248,6 +266,25 @@
       swatches.forEach((button, index) => {
         button.setAttribute('aria-pressed', palette[index][1] === color.value.toUpperCase());
       });
+      for (const button of colorHistory.children) {
+        button.setAttribute('aria-pressed', button.dataset.hex === color.value.toUpperCase());
+      }
+    }
+
+    function updateColorHistory() {
+      colorHistory.replaceChildren(...recentColors.map((hex) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'swatch';
+        button.dataset.hex = hex;
+        button.title = hex;
+        button.setAttribute('aria-label', `履歴の色 ${hex}`);
+        button.setAttribute('aria-pressed', hex === color.value.toUpperCase());
+        button.style.setProperty('--swatch', hex);
+        button.addEventListener('click', () => { color.value = hex; updateSettings(); });
+        return button;
+      }));
+      get('color-history-empty').hidden = recentColors.length > 0;
     }
 
     function selectTool(nextTool) {
@@ -536,14 +573,9 @@
         value.textContent = `${layer.opacity}%`;
         button.append(label, value);
         button.addEventListener('click', () => {
-          if (drawing || selectedLayerId === layer.id) return;
-          selectedLayerId = layer.id;
-          opacityPreview = null;
-          updateLayers();
-          showDraft();
-          updateHistory();
-          saveDraft();
+          selectLayer(layer);
         });
+        button.addEventListener('dblclick', () => editLayerName(layer, button));
         const visibility = document.createElement('input');
         visibility.type = 'checkbox';
         visibility.checked = layer.visible;
@@ -572,9 +604,63 @@
         const controls = Array.from(layerList.querySelectorAll(focused.tagName === 'INPUT' ? 'input' : 'button'));
         (controls.find((control) => control.dataset.layerId === focused.dataset.layerId) ?? controls[0]).focus();
       }
-      opacity.value = active.opacity;
-      get('opacity-value').value = `${active.opacity}%`;
+      updateLayerSelection(active);
       deleteLayer.disabled = layers.length <= 1;
+    }
+
+    function updateLayerSelection(layer) {
+      for (const row of layerList.querySelectorAll('.layer-row')) {
+        row.setAttribute('aria-pressed', Number(row.dataset.layerId) === layer.id);
+      }
+      opacity.value = layer.opacity;
+      get('opacity-value').value = `${layer.opacity}%`;
+    }
+
+    function selectLayer(layer) {
+      if (drawing || selectedLayerId === layer.id) return;
+      selectedLayerId = layer.id;
+      opacityPreview = null;
+      updateLayerSelection(layer);
+      showDraft();
+      updateHistory();
+      saveDraft();
+    }
+
+    function editLayerName(layer, button) {
+      if (drawing || !button?.isConnected) return;
+      selectLayer(layer);
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'layer-name-input';
+      input.maxLength = 60;
+      input.dataset.layerId = layer.id;
+      input.setAttribute('aria-label', 'レイヤー名');
+      input.value = layer.name;
+      let editing = true;
+      function finish(save, restoreFocus) {
+        if (!editing || !input.isConnected) return;
+        editing = false;
+        const name = input.value.trim();
+        input.replaceWith(button);
+        if (restoreFocus) button.focus();
+        if (save && name && name !== layer.name) {
+          commit({ tool: 'rename-layer', layerId: layer.id, name });
+          button.title = name;
+          button.firstElementChild.textContent = name;
+          const visibility = button.parentElement.querySelector('.layer-visibility');
+          visibility.title = `${name}の表示を切り替え`;
+          visibility.firstElementChild.setAttribute('aria-label', `${name}を表示`);
+        }
+      }
+      input.addEventListener('keydown', (event) => {
+        if (event.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
+        event.preventDefault();
+        finish(event.key === 'Enter', true);
+      });
+      input.addEventListener('blur', () => finish(true, false));
+      button.replaceWith(input);
+      input.focus();
+      input.select();
     }
 
     function replay() {
@@ -591,12 +677,13 @@
       redo.disabled = position === actions.length;
       const layer = selectedLayer();
       clear.disabled = layer.markCount === 0;
+      cleanupLayer.disabled = layer.markCount === 0;
       splitLayer.disabled = layer.profiles.size === 0;
     }
 
     function saveDraft() {
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ actions: actions.slice(0, position), selectedLayerId, brushOpacities }));
+        localStorage.setItem(storageKey, JSON.stringify({ actions: actions.slice(0, position), selectedLayerId, brushOpacities, recentColors }));
         status.textContent = '下書きを保存しました';
       } catch {
         status.textContent = '下書きを保存できませんでした';
@@ -607,7 +694,7 @@
       actions.splice(position, actions.length - position, action);
       position++;
       applyAction(action, position - 1);
-      if (['add-layer', 'delete-layer', 'opacity', 'rename-layer', 'split-layer'].includes(action.tool)) updateLayers();
+      if (['add-layer', 'delete-layer', 'opacity', 'split-layer'].includes(action.tool)) updateLayers();
       showDraft();
       updateHistory();
       saveDraft();
@@ -680,6 +767,13 @@
         if (hits.size) commit({ tool: 'stroke-erase', layerId: action.layerId, indices: [...hits] });
         else showDraft();
       } else {
+        if (action.tool !== 'eraser') {
+          const hex = action.color.toUpperCase();
+          if (recentColors[0] !== hex) {
+            recentColors = [hex, ...recentColors.filter((old) => old !== hex)].slice(0, 12);
+            updateColorHistory();
+          }
+        }
         commit(action);
       }
     });
@@ -705,24 +799,39 @@
     redo.addEventListener('click', () => stepHistory(1));
     clear.addEventListener('click', () => { if (!drawing) commit({ tool: 'clear', layerId: selectedLayerId }); });
     renameLayer.addEventListener('click', () => {
-      if (drawing) return;
-      layerName.setCustomValidity('');
-      layerName.value = selectedLayer().name;
-      renameDialog.showModal();
-      layerName.select();
+      editLayerName(selectedLayer(), layerList.querySelector('.layer-row[aria-pressed="true"]'));
     });
-    get('cancel-rename').addEventListener('click', () => renameDialog.close());
-    layerName.addEventListener('input', () => layerName.setCustomValidity(''));
-    get('rename-form').addEventListener('submit', (event) => {
-      event.preventDefault();
-      const name = layerName.value.trim();
-      if (!name) {
-        layerName.setCustomValidity('レイヤー名を入力してください');
-        layerName.reportValidity();
-        return;
+
+    function updateCleanupPreview() {
+      const layer = selectedLayer();
+      const size = cleanupSize.valueAsNumber;
+      const valid = Number.isSafeInteger(size) && size >= 1;
+      const removed = new Set();
+      cleanupPreview.clearRect(0, 0, canvas.width, canvas.height);
+      cleanupPreview.canvas.style.opacity = layer.opacity / 100;
+      for (const stroke of layer.strokes) {
+        const { bounds } = geometryFor(stroke);
+        const dimension = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top) + stroke.width;
+        if (valid && stroke.tool !== 'eraser' && dimension <= size) removed.add(strokeIndices.get(stroke));
+        else paint(cleanupPreview, stroke);
       }
-      renameDialog.close();
-      if (name !== selectedLayer().name) commit({ tool: 'rename-layer', layerId: selectedLayerId, name });
+      cleanupIndices = [...removed];
+      confirmCleanup.disabled = !cleanupIndices.length;
+      get('cleanup-summary').textContent = valid ? `削除候補 ${cleanupIndices.length} 件` : '1 px以上の整数を入力してください。';
+    }
+
+    cleanupLayer.addEventListener('click', () => {
+      if (drawing) return;
+      updateCleanupPreview();
+      cleanupDialog.showModal();
+    });
+    cleanupSize.addEventListener('input', updateCleanupPreview);
+    get('cancel-cleanup').addEventListener('click', () => cleanupDialog.close());
+    get('cleanup-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!cleanupIndices.length) return;
+      cleanupDialog.close();
+      commit({ tool: 'stroke-erase', layerId: selectedLayerId, indices: cleanupIndices });
     });
     addLayer.addEventListener('click', () => {
       if (drawing) return;
@@ -812,7 +921,7 @@
       layerList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
     });
     document.addEventListener('keydown', (event) => {
-      if (splitDialog.open || renameDialog.open || event.altKey) return;
+      if (splitDialog.open || cleanupDialog.open || event.altKey) return;
       if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target instanceof HTMLSelectElement) return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
@@ -845,6 +954,7 @@
         setTimeout(() => URL.revokeObjectURL(url), 30000);
       }, 'image/png');
     });
+    updateColorHistory();
     updateSettings();
     replay();
   </script>
