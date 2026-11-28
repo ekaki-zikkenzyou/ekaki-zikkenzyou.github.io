@@ -19,6 +19,11 @@
     .toolbar{background:var(--panel);border-right:1px solid var(--line);padding:21px 10px;display:flex;flex-direction:column;gap:7px}
     .tool{display:grid;justify-items:center;align-content:center;gap:4px;min-height:53px;padding:5px 2px;border-radius:8px;border:1px solid transparent;background:transparent;font-size:12px;white-space:nowrap}.tool .icon{width:21px;height:21px}.tool:hover{background:#edf2ed}.tool[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;color:#264f32;font-weight:700}.tool-divider{border:0;border-top:1px solid var(--line);width:32px;margin:3px auto}
     .workspace{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:11px;min-width:0;min-height:0;padding:24px clamp(18px,3.5vw,56px);background-color:#e8ede8;background-image:radial-gradient(#a6b5a9 0.85px,transparent 0.85px);background-size:16px 16px}
+    .canvas-viewport{overflow:hidden;padding:4px;margin:-4px}.canvas-sheet{position:relative}.canvas-sheet .selection-overlay{position:absolute;inset:0;background:transparent;box-shadow:none;pointer-events:none}
+    #canvas[data-tool="pan"]{cursor:grab}#canvas[data-tool="pan"][data-dragging]{cursor:grabbing}
+    .selection-controls{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.selection-controls[hidden]{display:none}
+    .selection-controls button{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}
+    @media(max-width:650px){.toolbar{flex-wrap:wrap}.toolbar>.tool,.toolbar>.tool-with-choice{flex:1 0 16%}.toolbar .tool-divider{display:none}}
     .paper{width:min(100%, calc((100dvh - 195px) * 4 / 3), 1100px);min-width:0;margin:0}.paper figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;color:#41574a;font-size:12px;letter-spacing:.035em;font-weight:650}.paper figcaption span:last-child{font-variant-numeric:tabular-nums}
     canvas{width:100%;height:auto;display:block;background:white;border-radius:3px;box-shadow:0 1px 2px #233b3024,0 9px 28px #233b3022;cursor:crosshair;touch-action:none;user-select:none}
     .settings{background:var(--panel);border-left:1px solid var(--line);padding:26px 21px;display:flex;flex-direction:column;gap:22px}.settings h2{font-size:15px;margin:0;font-weight:740}.setting-title{justify-content:space-between;gap:9px;margin-bottom:12px}.setting-title output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.setting{border-bottom:1px solid var(--line);padding-bottom:22px}.setting:last-child{border:0;padding:0}.color-field{position:relative;display:flex;align-items:center;gap:10px;height:44px;background:white;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}.color-field input{width:32px;height:30px;padding:0;border:0;background:none;cursor:pointer}.color-field input::-webkit-color-swatch-wrapper{padding:0}.color-field input::-webkit-color-swatch{border:1px solid #0002;border-radius:5px}.color-field input::-moz-color-swatch{border:1px solid #0002;border-radius:5px}
@@ -60,6 +65,9 @@
     <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19 19 5"/></symbol>
     <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/></symbol>
     <symbol id="i-ellipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="i-pan" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6.5 7h-1C8 22 4 16 4 14a1.6 1.6 0 0 1 3-1l1 1"/></symbol>
+    <symbol id="i-bucket" viewBox="0 0 24 24"><path d="m3 13 8-8 8 8-7 7a1.5 1.5 0 0 1-2 0l-7-7Zm2 0h14M8 3l5 5m7 8s2 2 2 3a2 2 0 0 1-4 0c0-1 2-3 2-3Z"/></symbol>
+    <symbol id="i-lasso" viewBox="0 0 24 24"><path d="M8 17c-4 0-6-2-6-5 0-5 6-8 12-8 5 0 8 2 8 5 0 4-5 8-11 8-4 0-5 4-2 4 2 0 2-3-1-4Z"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 7-4 4 4 4m-4-4h10a5 5 0 0 1 0 10"/></symbol>
     <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 7 4 4-4 4m4-4H10a5 5 0 0 0 0 10"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
@@ -86,6 +94,9 @@
           <button class="tool" type="button" data-tool="eraser" aria-pressed="false" title="消しゴム (E)"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>消しゴム</button>
           <span class="tool-choice"><select id="eraser-mode" aria-label="消しゴムの種類" title="消しゴムの種類"><option value="partial">触れた部分を消す</option><option value="whole">触れた線を丸ごと消す</option></select></span>
         </div>
+        <button class="tool" type="button" data-tool="bucket" aria-pressed="false" title="バケツ (G)"><svg class="icon" aria-hidden="true"><use href="#i-bucket"/></svg>バケツ</button>
+        <button class="tool" type="button" data-tool="lasso" aria-pressed="false" title="投げ縄 (Q)"><svg class="icon" aria-hidden="true"><use href="#i-lasso"/></svg>投げ縄</button>
+        <button class="tool" type="button" data-tool="pan" aria-pressed="false" title="手のひら (H)"><svg class="icon" aria-hidden="true"><use href="#i-pan"/></svg>手のひら</button>
         <hr class="tool-divider">
         <button class="tool" type="button" data-tool="line" aria-pressed="false" title="直線 (L)"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>直線</button>
         <button class="tool" type="button" data-tool="rect" aria-pressed="false" title="四角 (R)"><svg class="icon" aria-hidden="true"><use href="#i-rect"/></svg>四角</button>
@@ -96,10 +107,20 @@
           <div class="draft-controls">
             <select id="draft-branch" aria-label="下書きを切り替え"></select>
             <button id="open-history" type="button" aria-haspopup="dialog" disabled>描画履歴</button>
+            <button id="center-canvas" type="button" disabled>中央に戻す</button>
             <button class="reset-button" id="open-reset" type="button" aria-haspopup="dialog">一からやり直す</button>
           </div>
           <figcaption><span>キャンバス</span><span>1200 × 900 px</span></figcaption>
-          <canvas id="canvas" width="1200" height="900" aria-label="描画キャンバス">このブラウザーではキャンバスを表示できません。</canvas>
+          <div class="selection-controls" id="selection-controls" hidden>
+            <button id="delete-selection" type="button" disabled>選択範囲を消去</button>
+            <button id="clear-selection" type="button" disabled>選択解除</button>
+          </div>
+          <div class="canvas-viewport">
+            <div class="canvas-sheet" id="canvas-sheet">
+              <canvas id="canvas" width="1200" height="900" aria-label="描画キャンバス" data-tool="pen">このブラウザーではキャンバスを表示できません。</canvas>
+              <canvas class="selection-overlay" id="selection-overlay" width="1200" height="900" aria-hidden="true"></canvas>
+            </div>
+          </div>
         </figure>
       </section>
       <aside class="settings" aria-label="描画設定">
@@ -208,6 +229,16 @@
     draft.width = canvas.width;
     draft.height = canvas.height;
     const draftCtx = draft.getContext('2d');
+    const scratch = document.createElement('canvas');
+    scratch.width = canvas.width;
+    scratch.height = canvas.height;
+    const scratchCtx = scratch.getContext('2d', { willReadFrequently: true });
+    const canvasSheet = get('canvas-sheet');
+    const centerCanvas = get('center-canvas');
+    const selectionOverlay = get('selection-overlay').getContext('2d');
+    const selectionControls = get('selection-controls');
+    const deleteSelection = get('delete-selection');
+    const clearSelection = get('clear-selection');
     const color = get('color');
     const width = get('width');
     const undo = get('undo');
@@ -278,6 +309,8 @@
     let actions = [];
     let position = 0;
     let drawing = null;
+    let pan = { x: 0, y: 0 };
+    let lassoSelection = null;
     let layers = [];
     let selectedLayerId = 1;
     let nextLayerId = 2;
@@ -370,7 +403,11 @@
     }
 
     function selectTool(nextTool) {
+      if (drawing) return;
+      if (tool !== nextTool) lassoSelection = null;
       tool = nextTool;
+      canvas.dataset.tool = tool;
+      updateSelection();
       toolButtons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.tool === tool));
       updateSettings();
     }
@@ -388,15 +425,25 @@
     }
 
     function isLayerEraser(action) {
-      return action.tool === 'eraser' || action.tool === 'cleanup-mask';
+      return action.tool === 'eraser' || action.tool === 'cleanup-mask' || action.tool === 'lasso-edit';
     }
 
     function paint(surface, action) {
-      if (action.tool === 'cleanup-mask') {
+      if (action.tool === 'lasso-edit') {
+        paintLasso(surface, action);
+        return;
+      }
+      if (action.tool === 'cleanup-mask' || action.tool === 'bucket') {
+        surface.save();
+        if (action.tool === 'bucket') surface.fillStyle = action.color;
         for (let i = 0; i < action.runs.length; i += 2) {
           const offset = action.runs[i];
-          surface.clearRect(offset % canvas.width, Math.floor(offset / canvas.width), action.runs[i + 1], 1);
+          const x = offset % canvas.width;
+          const y = Math.floor(offset / canvas.width);
+          if (action.tool === 'bucket') surface.fillRect(x, y, action.runs[i + 1], 1);
+          else surface.clearRect(x, y, action.runs[i + 1], 1);
         }
+        surface.restore();
         return;
       }
       const { tool, width, color } = action;
@@ -508,9 +555,9 @@
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      for (const stroke of layer.strokes) {
+      for (const stroke of layer.pickableStrokes) {
         const index = strokeIndices.get(stroke);
-        if (isLayerEraser(stroke) || gesture.hits.has(index)) continue;
+        if (gesture.hits.has(index)) continue;
         const { path, dot, bounds } = geometryFor(stroke);
         const padding = radius + stroke.width / 2;
         if (bounds.left - padding > Math.max(from.x, to.x) || bounds.right + padding < Math.min(from.x, to.x)
@@ -533,12 +580,13 @@
       const image = document.createElement('canvas');
       image.width = canvas.width;
       image.height = canvas.height;
-      return { id, name, image, surface: image.getContext('2d'), opacity, visible: true, strokes: [], markCount: 0, profiles: new Map() };
+      return { id, name, image, surface: image.getContext('2d'), opacity, visible: true, strokes: [], pickableStrokes: new Set(), markCount: 0, profiles: new Map() };
     }
 
     function clearLayer(layer) {
       layer.surface.clearRect(0, 0, canvas.width, canvas.height);
       layer.strokes = [];
+      layer.pickableStrokes.clear();
       layer.markCount = 0;
       layer.profiles.clear();
     }
@@ -546,10 +594,32 @@
     function drawOnLayer(layer, action) {
       paint(layer.surface, action);
       layer.strokes.push(action);
+      if (action.tool === 'lasso-edit') removeStaleStrokePaths(layer, action);
       if (isLayerEraser(action)) return;
+      if (action.points) layer.pickableStrokes.add(action);
       layer.markCount++;
       const profile = strokeProfile(action);
       if (profile) layer.profiles.set(profile, (layer.profiles.get(profile) ?? 0) + 1);
+    }
+
+    function removeStaleStrokePaths(layer, { points, dx, dy }) {
+      const lasso = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+      for (const { x, y } of points) {
+        lasso.left = Math.min(lasso.left, x);
+        lasso.right = Math.max(lasso.right, x);
+        lasso.top = Math.min(lasso.top, y);
+        lasso.bottom = Math.max(lasso.bottom, y);
+      }
+      for (const stroke of layer.pickableStrokes) {
+        const { bounds } = geometryFor(stroke);
+        const radius = stroke.width / 2 + 1;
+        const overlaps = (x, y) => bounds.left - radius <= lasso.right + x
+          && bounds.right + radius >= lasso.left + x
+          && bounds.top - radius <= lasso.bottom + y
+          && bounds.bottom + radius >= lasso.top + y;
+        // Retain stroke-level tools where the original path still describes the pixels.
+        if (overlaps(0, 0) || overlaps(dx, dy)) layer.pickableStrokes.delete(stroke);
+      }
     }
 
     function routeSplitStrokes(strokes, profiles, drawRough, drawLine) {
@@ -631,7 +701,13 @@
           ? opacityPreview.opacity : layer.opacity;
         if (alpha === 0) continue;
         let image = layer.image;
-        if (includePreview && drawing?.action.layerId === layer.id) {
+        if (includePreview && drawing?.mode === 'lasso-move' && layer.id === selectedLayerId) {
+          draftCtx.clearRect(0, 0, canvas.width, canvas.height);
+          draftCtx.drawImage(image, 0, 0);
+          const { dx, dy } = drawing;
+          if (dx || dy) paintLasso(draftCtx, { points: lassoSelection.points, dx, dy });
+          image = draft;
+        } else if (includePreview && drawing?.action?.layerId === layer.id) {
           if (drawing.hits) {
             if (drawing.hits.size) {
               draftCtx.clearRect(0, 0, canvas.width, canvas.height);
@@ -726,6 +802,8 @@
       if (drawing || selectedLayerId === layer.id) return;
       selectedLayerId = layer.id;
       opacityPreview = null;
+      lassoSelection = null;
+      updateSelection();
       updateLayerSelection(layer);
       showDraft();
       updateHistory();
@@ -777,6 +855,8 @@
 
     function replay() {
       opacityPreview = null;
+      lassoSelection = null;
+      updateSelection();
       layers = layersAt(position);
       updateLayers();
       showDraft();
@@ -821,6 +901,8 @@
     }
 
     function commit(action) {
+      lassoSelection = null;
+      updateSelection();
       actions.splice(position, actions.length - position, action);
       position++;
       applyAction(action, position - 1);
@@ -887,6 +969,7 @@
       get('cleanup-form').reset();
       cleanupHighlight.canvas.classList.remove('blink');
 
+      setPan(0, 0);
       Object.assign(brushOpacities, defaultBrushOpacities);
       color.value = color.defaultValue;
       width.value = width.defaultValue;
@@ -901,7 +984,8 @@
     });
 
     const historyNames = {
-      ...brushNames, line: '直線', rect: '四角', ellipse: '円・楕円',
+      ...brushNames, line: '直線', rect: '四角', ellipse: '円・楕円', bucket: 'バケツで塗りつぶし',
+      'lasso-edit': '投げ縄で選択範囲を編集',
       'add-layer': 'レイヤーを追加', 'delete-layer': 'レイヤーを削除',
       'rename-layer': 'レイヤー名を変更', 'paste-layer': 'レイヤーをペースト',
       'split-layer': 'ラフと線画に分割', 'stroke-erase': '線・点を削除',
@@ -912,7 +996,9 @@
     function updateHistoryPreview() {
       const step = Number(historyPosition.value);
       const action = actions[step - 1];
-      const name = action ? (penNames[action.penStyle] ?? historyNames[action.tool]) : '描き始め';
+      const name = action?.tool === 'lasso-edit'
+        ? (action.dx || action.dy ? '選択範囲を移動' : '選択範囲を消去')
+        : action ? (penNames[action.penStyle] ?? historyNames[action.tool]) : '描き始め';
       get('history-caption').value = `${step} / ${actions.length} · ${name}${step === position ? '（現在）' : ''}`;
       historyPrev.disabled = step === 0;
       historyNext.disabled = step === actions.length;
@@ -978,6 +1064,134 @@
       layerList.querySelector('.layer-row[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
     });
 
+    function setPan(x, y) {
+      pan = { x: Math.max(-0.75, Math.min(0.75, x)), y: Math.max(-0.75, Math.min(0.75, y)) };
+      canvasSheet.style.transform = `translate(${pan.x * 100}%, ${pan.y * 100}%)`;
+      centerCanvas.disabled = pan.x === 0 && pan.y === 0;
+    }
+
+    function polygonPath(points) {
+      const path = new Path2D();
+      path.moveTo(points[0].x, points[0].y);
+      for (const point of points.slice(1)) path.lineTo(point.x, point.y);
+      path.closePath();
+      return path;
+    }
+
+    function paintLasso(surface, { points, dx, dy }) {
+      const path = polygonPath(points);
+      if (dx || dy) {
+        scratchCtx.clearRect(0, 0, canvas.width, canvas.height);
+        scratchCtx.save();
+        scratchCtx.clip(path, 'evenodd');
+        scratchCtx.drawImage(surface.canvas, 0, 0);
+        scratchCtx.restore();
+      }
+      surface.save();
+      surface.clip(path, 'evenodd');
+      surface.clearRect(0, 0, canvas.width, canvas.height);
+      surface.restore();
+      if (dx || dy) surface.drawImage(scratch, dx, dy);
+    }
+
+    function updateSelection() {
+      const tracing = drawing?.mode === 'lasso-trace';
+      const points = tracing ? drawing.points : lassoSelection?.points;
+      selectionControls.hidden = tool !== 'lasso';
+      clearSelection.disabled = !lassoSelection || Boolean(drawing);
+      deleteSelection.disabled = clearSelection.disabled || !selectedLayer()?.visible;
+      selectionOverlay.clearRect(0, 0, canvas.width, canvas.height);
+      if (!points || points.length < 2) return;
+
+      const path = polygonPath(points);
+      selectionOverlay.save();
+      if (drawing?.mode === 'lasso-move') selectionOverlay.translate(drawing.dx, drawing.dy);
+      selectionOverlay.lineWidth = 3;
+      selectionOverlay.strokeStyle = '#fff';
+      selectionOverlay.stroke(path);
+      selectionOverlay.lineWidth = 2;
+      selectionOverlay.strokeStyle = '#18372d';
+      selectionOverlay.setLineDash([7, 5]);
+      selectionOverlay.stroke(path);
+      selectionOverlay.restore();
+    }
+
+    function deleteLassoSelection() {
+      if (drawing || !lassoSelection || !selectedLayer().visible) return;
+      commit({ tool: 'lasso-edit', layerId: selectedLayerId, points: lassoSelection.points, dx: 0, dy: 0 });
+    }
+
+    function dismissSelection() {
+      if (drawing) return;
+      lassoSelection = null;
+      updateSelection();
+    }
+
+    function connectedColorRuns(pixels, w, h, start) {
+      const offset = start * 4;
+      const alpha = pixels[offset + 3];
+      const target = [pixels[offset] * alpha, pixels[offset + 1] * alpha, pixels[offset + 2] * alpha];
+      const area = w * h;
+      const visited = new Uint8Array(area);
+      const queue = new Int32Array(area);
+      // Compare premultiplied color so nearly transparent pixels behave consistently.
+      const tolerance = 24;
+      let tail = 0;
+      function visit(index) {
+        if (visited[index]) return;
+        visited[index] = 1;
+        const pixel = index * 4;
+        const pixelAlpha = pixels[pixel + 3];
+        if (Math.abs(pixelAlpha - alpha) > tolerance
+          || Math.abs(pixels[pixel] * pixelAlpha - target[0]) > tolerance * 255
+          || Math.abs(pixels[pixel + 1] * pixelAlpha - target[1]) > tolerance * 255
+          || Math.abs(pixels[pixel + 2] * pixelAlpha - target[2]) > tolerance * 255) return;
+        visited[index] = 2;
+        queue[tail++] = index;
+      }
+
+      visit(start);
+      for (let head = 0; head < tail; head++) {
+        const index = queue[head];
+        const x = index % w;
+        if (x > 0) visit(index - 1);
+        if (x < w - 1) visit(index + 1);
+        if (index >= w) visit(index - w);
+        if (index < area - w) visit(index + w);
+      }
+
+      const runs = [];
+      for (let row = 0; row < area; row += w) {
+        for (let index = row; index < row + w;) {
+          const start = index++;
+          if (visited[start] !== 2) continue;
+          while (index < row + w && visited[index] === 2) index++;
+          runs.push(start, index - start);
+        }
+      }
+      return runs;
+    }
+
+    function rememberColor(value) {
+      const hex = value.toUpperCase();
+      if (recentColors[0] === hex) return;
+      recentColors = [hex, ...recentColors.filter((old) => old !== hex)].slice(0, 12);
+      updateColorHistory();
+    }
+
+    function fillAt(point) {
+      const { width: w, height: h } = canvas;
+      const x = Math.floor(point.x);
+      const y = Math.floor(point.y);
+      if (x < 0 || y < 0 || x >= w || y >= h) return;
+      scratchCtx.clearRect(0, 0, w, h);
+      composite(scratchCtx);
+      const pixels = scratchCtx.getImageData(0, 0, w, h).data;
+      const runs = connectedColorRuns(pixels, w, h, y * w + x);
+      rememberColor(color.value);
+      commit({ tool: 'bucket', layerId: selectedLayerId, color: color.value, runs });
+    }
+
     function pointFrom(event, bounds) {
       return {
         x: Math.round((event.clientX - bounds.left) * canvas.width / bounds.width * 10) / 10,
@@ -1004,15 +1218,43 @@
       }
     }
 
+    centerCanvas.addEventListener('click', () => { if (!drawing) setPan(0, 0); });
+    deleteSelection.addEventListener('click', deleteLassoSelection);
+    clearSelection.addEventListener('click', dismissSelection);
+
     canvas.addEventListener('pointerdown', (event) => {
+      if (drawing || event.button !== 0) return;
+      const bounds = canvas.getBoundingClientRect();
+      if (tool === 'pan') {
+        drawing = { id: event.pointerId, mode: 'pan', x: event.clientX, y: event.clientY,
+          width: bounds.width, height: bounds.height, start: pan };
+        canvas.dataset.dragging = '';
+        canvas.setPointerCapture(event.pointerId);
+        return;
+      }
       const alpha = brushOpacities[tool] ?? 100;
       const whole = tool === 'eraser' && eraserMode.value === 'whole';
-      if (drawing || event.button !== 0 || (!whole && alpha === 0)) return;
+      if (!whole && alpha === 0) return;
       if (!selectedLayer().visible) {
         status.textContent = '描くには、選択中のレイヤーを表示してください';
         return;
       }
-      const point = pointFrom(event, canvas.getBoundingClientRect());
+      const point = pointFrom(event, bounds);
+      if (tool === 'bucket') {
+        fillAt(point);
+        return;
+      }
+      if (tool === 'lasso') {
+        if (lassoSelection && ctx.isPointInPath(polygonPath(lassoSelection.points), point.x, point.y, 'evenodd')) {
+          drawing = { id: event.pointerId, mode: 'lasso-move', start: point, dx: 0, dy: 0 };
+        } else {
+          lassoSelection = null;
+          drawing = { id: event.pointerId, mode: 'lasso-trace', points: [point] };
+        }
+        canvas.setPointerCapture(event.pointerId);
+        updateSelection();
+        return;
+      }
       const shape = ['line', 'rect', 'ellipse'].includes(tool);
       drawing = { id: event.pointerId, shape, action: { tool, layerId: selectedLayerId, color: color.value, width: Number(width.value), brushOpacity: alpha, points: [point] } };
       if (tool === 'pen' && penStyle.value !== 'regular') drawing.action.penStyle = penStyle.value;
@@ -1023,33 +1265,63 @@
       canvas.setPointerCapture(event.pointerId);
       showDraft();
     });
+    function updateGesture(event) {
+      if (drawing.mode === 'pan') {
+        const { start, x, y, width, height } = drawing;
+        setPan(start.x + (event.clientX - x) / width, start.y + (event.clientY - y) / height);
+        return;
+      }
+      if (!drawing.mode) {
+        collectPoints(event);
+        return;
+      }
+      const point = pointFrom(event, canvas.getBoundingClientRect());
+      if (drawing.mode === 'lasso-move') {
+        drawing.dx = Math.round(point.x - drawing.start.x);
+        drawing.dy = Math.round(point.y - drawing.start.y);
+      } else {
+        const last = drawing.points.at(-1);
+        if (Math.hypot(point.x - last.x, point.y - last.y) >= 1) drawing.points.push(point);
+      }
+      updateSelection();
+    }
+
     canvas.addEventListener('pointermove', (event) => {
       if (drawing?.id !== event.pointerId) return;
-      collectPoints(event);
-      showDraft();
+      updateGesture(event);
+      if (drawing.mode !== 'pan' && drawing.mode !== 'lasso-trace') showDraft();
     });
     canvas.addEventListener('pointerup', (event) => {
       if (drawing?.id !== event.pointerId) return;
-      collectPoints(event);
+      updateGesture(event);
+      if (drawing.mode) {
+        const { mode, points, dx, dy } = drawing;
+        drawing = null;
+        delete canvas.dataset.dragging;
+        if (mode === 'lasso-trace' && points.length >= 3) lassoSelection = { points };
+        if (mode === 'lasso-move' && (dx || dy)) {
+          const { points } = lassoSelection;
+          commit({ tool: 'lasso-edit', layerId: selectedLayerId, points, dx, dy });
+          lassoSelection = { points: points.map(({ x, y }) => ({ x: x + dx, y: y + dy })) };
+        }
+        updateSelection();
+        return;
+      }
       const { action, hits } = drawing;
       drawing = null;
       if (hits) {
         if (hits.size) commit({ tool: 'stroke-erase', layerId: action.layerId, indices: [...hits] });
         else showDraft();
       } else {
-        if (action.tool !== 'eraser') {
-          const hex = action.color.toUpperCase();
-          if (recentColors[0] !== hex) {
-            recentColors = [hex, ...recentColors.filter((old) => old !== hex)].slice(0, 12);
-            updateColorHistory();
-          }
-        }
+        if (action.tool !== 'eraser') rememberColor(action.color);
         commit(action);
       }
     });
     function cancelDrawing(event) {
       if (drawing?.id !== event.pointerId) return;
       drawing = null;
+      delete canvas.dataset.dragging;
+      updateSelection();
       showDraft();
     }
     canvas.addEventListener('pointercancel', cancelDrawing);
@@ -1185,7 +1457,7 @@
         if (count) detail = `（薄い ${faintCount} / 短い ${shortCount}、重複あり）`;
       } else {
         for (const stroke of layer.strokes) {
-          if (!isLayerEraser(stroke) && valid) {
+          if (valid && layer.pickableStrokes.has(stroke)) {
             const { bounds } = geometryFor(stroke);
             const dimension = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top) + stroke.width;
             if (dimension <= size) {
@@ -1329,7 +1601,14 @@
         }
         return;
       }
-      const nextTool = { b: 'pen', m: 'marker', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse' }[key];
+      if (tool === 'lasso' && lassoSelection && (key === 'escape' || key === 'delete' || key === 'backspace')) {
+        event.preventDefault();
+        if (key === 'escape') dismissSelection();
+        else deleteLassoSelection();
+        return;
+      }
+      const nextTool = { b: 'pen', m: 'marker', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse',
+        h: 'pan', g: 'bucket', q: 'lasso' }[key];
       if (nextTool) selectTool(nextTool);
     });
     get('download').addEventListener('click', () => {
