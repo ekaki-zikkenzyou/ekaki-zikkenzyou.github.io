@@ -19,8 +19,11 @@
     .toolbar{background:var(--panel);border-right:1px solid var(--line);padding:21px 10px;display:flex;flex-direction:column;gap:7px}
     .tool{display:grid;justify-items:center;align-content:center;gap:4px;min-height:53px;padding:5px 2px;border-radius:8px;border:1px solid transparent;background:transparent;font-size:12px;white-space:nowrap}.tool .icon{width:21px;height:21px}.tool:hover{background:#edf2ed}.tool[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;color:#264f32;font-weight:700}.tool-divider{border:0;border-top:1px solid var(--line);width:32px;margin:3px auto}
     .workspace{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:11px;min-width:0;min-height:0;padding:24px clamp(18px,3.5vw,56px);background-color:#e8ede8;background-image:radial-gradient(#a6b5a9 0.85px,transparent 0.85px);background-size:16px 16px}
-    .canvas-viewport{overflow:hidden;padding:4px;margin:-4px}.canvas-sheet{position:relative}.canvas-sheet .selection-overlay{position:absolute;inset:0;background:transparent;box-shadow:none;pointer-events:none}
-    #canvas[data-tool="pan"]{cursor:grab}#canvas[data-tool="pan"][data-dragging]{cursor:grabbing}
+    .canvas-viewport{overflow:hidden;padding:4px;margin:-4px}.canvas-sheet{position:relative}.canvas-ground{position:absolute;inset:0;background:#fff;border-radius:3px;box-shadow:0 1px 2px #233b3024,0 9px 28px #233b3022;pointer-events:none}#canvas{position:relative;background:transparent;box-shadow:none}.canvas-sheet .selection-overlay{position:absolute;inset:0;background:transparent;box-shadow:none;pointer-events:none}
+    #canvas:is([data-tool="pan"],[data-tool="ground"]){cursor:grab}#canvas[data-dragging]{cursor:grabbing}
+    .toolbar .bucket-control{display:flex;align-items:center;gap:3px;min-width:0}.bucket-control .tool{flex:1;min-width:0}.bucket-gap{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;white-space:nowrap;cursor:pointer}.bucket-gap input{margin:0;accent-color:#47704d}
+    @media(max-width:650px){.toolbar .bucket-control{flex:1 0 29%}}
+    .selection-help{align-self:center;color:var(--muted);font-size:13px}
     .selection-controls{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.selection-controls[hidden]{display:none}
     .selection-controls button{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}
     @media(max-width:650px){.toolbar{flex-wrap:wrap}.toolbar>.tool,.toolbar>.tool-with-choice{flex:1 0 16%}.toolbar .tool-divider{display:none}}
@@ -67,6 +70,7 @@
     <symbol id="i-ellipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
     <symbol id="i-pan" viewBox="0 0 24 24"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7c0 4-2.5 7-6.5 7h-1C8 22 4 16 4 14a1.6 1.6 0 0 1 3-1l1 1"/></symbol>
     <symbol id="i-bucket" viewBox="0 0 24 24"><path d="m3 13 8-8 8 8-7 7a1.5 1.5 0 0 1-2 0l-7-7Zm2 0h14M8 3l5 5m7 8s2 2 2 3a2 2 0 0 1-4 0c0-1 2-3 2-3Z"/></symbol>
+    <symbol id="i-ground" viewBox="0 0 24 24"><path d="M14 5H4v12h4m2-8h10v12H10zM17 5h3m-1.5-1.5v3"/></symbol>
     <symbol id="i-lasso" viewBox="0 0 24 24"><path d="M8 17c-4 0-6-2-6-5 0-5 6-8 12-8 5 0 8 2 8 5 0 4-5 8-11 8-4 0-5 4-2 4 2 0 2-3-1-4Z"/></symbol>
     <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 7-4 4 4 4m-4-4h10a5 5 0 0 1 0 10"/></symbol>
     <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 7 4 4-4 4m4-4H10a5 5 0 0 0 0 10"/></symbol>
@@ -94,9 +98,13 @@
           <button class="tool" type="button" data-tool="eraser" aria-pressed="false" title="消しゴム (E)"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>消しゴム</button>
           <span class="tool-choice"><select id="eraser-mode" aria-label="消しゴムの種類" title="消しゴムの種類"><option value="partial">触れた部分を消す</option><option value="whole">触れた線を丸ごと消す</option></select></span>
         </div>
-        <button class="tool" type="button" data-tool="bucket" aria-pressed="false" title="バケツ (G)"><svg class="icon" aria-hidden="true"><use href="#i-bucket"/></svg>バケツ</button>
+        <div class="bucket-control">
+          <button class="tool" type="button" data-tool="bucket" aria-pressed="false" title="バケツ (G)"><svg class="icon" aria-hidden="true"><use href="#i-bucket"/></svg>バケツ</button>
+          <label class="bucket-gap" title="輪郭の小さな切れ目と半透明の縁のすき間を補正"><input id="bucket-gap" type="checkbox" aria-label="バケツのすき間補正">補正</label>
+        </div>
         <button class="tool" type="button" data-tool="lasso" aria-pressed="false" title="投げ縄 (Q)"><svg class="icon" aria-hidden="true"><use href="#i-lasso"/></svg>投げ縄</button>
         <button class="tool" type="button" data-tool="pan" aria-pressed="false" title="手のひら (H)"><svg class="icon" aria-hidden="true"><use href="#i-pan"/></svg>手のひら</button>
+        <button class="tool" type="button" data-tool="ground" aria-pressed="false" title="白い下地だけを移動 (J)"><svg class="icon" aria-hidden="true"><use href="#i-ground"/></svg>下地移動</button>
         <hr class="tool-divider">
         <button class="tool" type="button" data-tool="line" aria-pressed="false" title="直線 (L)"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>直線</button>
         <button class="tool" type="button" data-tool="rect" aria-pressed="false" title="四角 (R)"><svg class="icon" aria-hidden="true"><use href="#i-rect"/></svg>四角</button>
@@ -114,9 +122,11 @@
           <div class="selection-controls" id="selection-controls" hidden>
             <button id="delete-selection" type="button" disabled>選択範囲を消去</button>
             <button id="clear-selection" type="button" disabled>選択解除</button>
+            <span class="selection-help">囲む・内側をドラッグで移動・□で拡縮・○で回転</span>
           </div>
           <div class="canvas-viewport">
             <div class="canvas-sheet" id="canvas-sheet">
+              <div class="canvas-ground" id="canvas-ground" aria-hidden="true"></div>
               <canvas id="canvas" width="1200" height="900" aria-label="描画キャンバス" data-tool="pen">このブラウザーではキャンバスを表示できません。</canvas>
               <canvas class="selection-overlay" id="selection-overlay" width="1200" height="900" aria-hidden="true"></canvas>
             </div>
@@ -234,6 +244,8 @@
     scratch.height = canvas.height;
     const scratchCtx = scratch.getContext('2d', { willReadFrequently: true });
     const canvasSheet = get('canvas-sheet');
+    const canvasGround = get('canvas-ground');
+    const bucketGap = get('bucket-gap');
     const centerCanvas = get('center-canvas');
     const selectionOverlay = get('selection-overlay').getContext('2d');
     const selectionControls = get('selection-controls');
@@ -310,6 +322,7 @@
     let position = 0;
     let drawing = null;
     let pan = { x: 0, y: 0 };
+    let ground = { x: 0, y: 0 };
     let lassoSelection = null;
     let layers = [];
     let selectedLayerId = 1;
@@ -602,23 +615,27 @@
       if (profile) layer.profiles.set(profile, (layer.profiles.get(profile) ?? 0) + 1);
     }
 
-    function removeStaleStrokePaths(layer, { points, dx, dy }) {
-      const lasso = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
+    function pointBounds(points) {
+      const bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
       for (const { x, y } of points) {
-        lasso.left = Math.min(lasso.left, x);
-        lasso.right = Math.max(lasso.right, x);
-        lasso.top = Math.min(lasso.top, y);
-        lasso.bottom = Math.max(lasso.bottom, y);
+        bounds.left = Math.min(bounds.left, x);
+        bounds.right = Math.max(bounds.right, x);
+        bounds.top = Math.min(bounds.top, y);
+        bounds.bottom = Math.max(bounds.bottom, y);
       }
+      return bounds;
+    }
+
+    function removeStaleStrokePaths(layer, action) {
+      const affected = [pointBounds(action.points)];
+      const matrix = storedLassoMatrix(action);
+      if (matrix) affected.push(pointBounds(transformPoints(action.points, matrix)));
       for (const stroke of layer.pickableStrokes) {
         const { bounds } = geometryFor(stroke);
         const radius = stroke.width / 2 + 1;
-        const overlaps = (x, y) => bounds.left - radius <= lasso.right + x
-          && bounds.right + radius >= lasso.left + x
-          && bounds.top - radius <= lasso.bottom + y
-          && bounds.bottom + radius >= lasso.top + y;
-        // Retain stroke-level tools where the original path still describes the pixels.
-        if (overlaps(0, 0) || overlaps(dx, dy)) layer.pickableStrokes.delete(stroke);
+        const overlaps = affected.some(({left, right, top, bottom}) => bounds.left - radius <= right
+          && bounds.right + radius >= left && bounds.top - radius <= bottom && bounds.bottom + radius >= top);
+        if (overlaps) layer.pickableStrokes.delete(stroke);
       }
     }
 
@@ -701,11 +718,10 @@
           ? opacityPreview.opacity : layer.opacity;
         if (alpha === 0) continue;
         let image = layer.image;
-        if (includePreview && drawing?.mode === 'lasso-move' && layer.id === selectedLayerId) {
+        if (includePreview && drawing?.mode === 'lasso-transform' && drawing.matrix && layer.id === selectedLayerId) {
           draftCtx.clearRect(0, 0, canvas.width, canvas.height);
           draftCtx.drawImage(image, 0, 0);
-          const { dx, dy } = drawing;
-          if (dx || dy) paintLasso(draftCtx, { points: lassoSelection.points, dx, dy });
+          paintLasso(draftCtx, { points: lassoSelection.points, matrix: drawing.matrix });
           image = draft;
         } else if (includePreview && drawing?.action?.layerId === layer.id) {
           if (drawing.hits) {
@@ -969,7 +985,8 @@
       get('cleanup-form').reset();
       cleanupHighlight.canvas.classList.remove('blink');
 
-      setPan(0, 0);
+      centerView();
+      bucketGap.checked = false;
       Object.assign(brushOpacities, defaultBrushOpacities);
       color.value = color.defaultValue;
       width.value = width.defaultValue;
@@ -997,7 +1014,8 @@
       const step = Number(historyPosition.value);
       const action = actions[step - 1];
       const name = action?.tool === 'lasso-edit'
-        ? (action.dx || action.dy ? '選択範囲を移動' : '選択範囲を消去')
+        ? (action.kind === 'scale' || action.kind === 'rotate' ? '選択範囲を変形'
+          : storedLassoMatrix(action) ? '選択範囲を移動' : '選択範囲を消去')
         : action ? (penNames[action.penStyle] ?? historyNames[action.tool]) : '描き始め';
       get('history-caption').value = `${step} / ${actions.length} · ${name}${step === position ? '（現在）' : ''}`;
       historyPrev.disabled = step === 0;
@@ -1064,10 +1082,18 @@
       layerList.querySelector('.layer-row[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
     });
 
-    function setPan(x, y) {
-      pan = { x: Math.max(-0.75, Math.min(0.75, x)), y: Math.max(-0.75, Math.min(0.75, y)) };
-      canvasSheet.style.transform = `translate(${pan.x * 100}%, ${pan.y * 100}%)`;
-      centerCanvas.disabled = pan.x === 0 && pan.y === 0;
+    function setViewOffset(mode, x, y) {
+      const offset = { x: Math.max(-0.75, Math.min(0.75, x)), y: Math.max(-0.75, Math.min(0.75, y)) };
+      if (mode === 'ground') ground = offset;
+      else pan = offset;
+      const element = mode === 'ground' ? canvasGround : canvasSheet;
+      element.style.transform = `translate(${offset.x * 100}%, ${offset.y * 100}%)`;
+      centerCanvas.disabled = !pan.x && !pan.y && !ground.x && !ground.y;
+    }
+
+    function centerView() {
+      setViewOffset('pan', 0, 0);
+      setViewOffset('ground', 0, 0);
     }
 
     function polygonPath(points) {
@@ -1078,9 +1104,18 @@
       return path;
     }
 
-    function paintLasso(surface, { points, dx, dy }) {
-      const path = polygonPath(points);
-      if (dx || dy) {
+    function storedLassoMatrix(action) {
+      return action.matrix ?? (action.dx || action.dy ? [1, 0, 0, 1, action.dx, action.dy] : null);
+    }
+
+    function transformPoints(points, [a, b, c, d, e, f]) {
+      return points.map(({ x, y }) => ({ x: a * x + c * y + e, y: b * x + d * y + f }));
+    }
+
+    function paintLasso(surface, action) {
+      const path = polygonPath(action.points);
+      const matrix = storedLassoMatrix(action);
+      if (matrix) {
         scratchCtx.clearRect(0, 0, canvas.width, canvas.height);
         scratchCtx.save();
         scratchCtx.clip(path, 'evenodd');
@@ -1091,12 +1126,68 @@
       surface.clip(path, 'evenodd');
       surface.clearRect(0, 0, canvas.width, canvas.height);
       surface.restore();
-      if (dx || dy) surface.drawImage(scratch, dx, dy);
+      if (matrix) {
+        surface.save();
+        surface.transform(...matrix);
+        surface.drawImage(scratch, 0, 0);
+        surface.restore();
+      }
+    }
+
+    function selectionHandles(points) {
+      const bounds = pointBounds(points);
+      const unit = canvas.width / Math.max(1, canvas.getBoundingClientRect().width);
+      const center = { x: (bounds.left + bounds.right) / 2, y: (bounds.top + bounds.bottom) / 2 };
+      const above = bounds.top > 34 * unit;
+      const edge = above ? bounds.top : bounds.bottom;
+      const inset = 5 * unit;
+      const inside = (value, size) => Math.max(inset, Math.min(size - inset, value));
+      return {
+        bounds, unit, center, edge,
+        scale: { x: inside(bounds.right, canvas.width), y: inside(bounds.bottom, canvas.height) },
+        rotate: { x: inside(center.x, canvas.width), y: inside(edge + (above ? -24 : 24) * unit, canvas.height) },
+      };
+    }
+
+    function beginLassoTransform(point) {
+      if (!lassoSelection) return null;
+      const handles = selectionHandles(lassoSelection.points);
+      for (const kind of ['rotate', 'scale']) {
+        const handle = handles[kind];
+        if (Math.hypot(point.x - handle.x, point.y - handle.y) <= 10 * handles.unit) {
+          return { mode: 'lasso-transform', start: point, kind, handles };
+        }
+      }
+      if (ctx.isPointInPath(polygonPath(lassoSelection.points), point.x, point.y, 'evenodd')) {
+        return { mode: 'lasso-transform', start: point, kind: 'move', handles };
+      }
+      return null;
+    }
+
+    function lassoGestureMatrix({ kind, start, handles }, point) {
+      const dx = point.x - start.x;
+      const dy = point.y - start.y;
+      if (Math.hypot(dx, dy) < 1) return null;
+      if (kind === 'move') return [1, 0, 0, 1, Math.round(dx), Math.round(dy)];
+      if (kind === 'scale') {
+        const { left, top, right, bottom } = handles.bounds;
+        const ratio = (delta, size) => Math.max(0.05, Math.min(10, 1 + delta / Math.max(1, size)));
+        const sx = ratio(dx, right - left);
+        const sy = ratio(dy, bottom - top);
+        return [sx, 0, 0, sy, left * (1 - sx), top * (1 - sy)];
+      }
+      const { x, y } = handles.center;
+      const angle = Math.atan2(point.y - y, point.x - x) - Math.atan2(start.y - y, start.x - x);
+      if (Math.abs(Math.sin(angle / 2)) < 0.001) return null;
+      const cos = Math.cos(angle);
+      const sin = Math.sin(angle);
+      return [cos, sin, -sin, cos, x - cos * x + sin * y, y - sin * x - cos * y];
     }
 
     function updateSelection() {
       const tracing = drawing?.mode === 'lasso-trace';
-      const points = tracing ? drawing.points : lassoSelection?.points;
+      let points = tracing ? drawing.points : lassoSelection?.points;
+      if (points && drawing?.matrix) points = transformPoints(points, drawing.matrix);
       selectionControls.hidden = tool !== 'lasso';
       clearSelection.disabled = !lassoSelection || Boolean(drawing);
       deleteSelection.disabled = clearSelection.disabled || !selectedLayer()?.visible;
@@ -1105,7 +1196,6 @@
 
       const path = polygonPath(points);
       selectionOverlay.save();
-      if (drawing?.mode === 'lasso-move') selectionOverlay.translate(drawing.dx, drawing.dy);
       selectionOverlay.lineWidth = 3;
       selectionOverlay.strokeStyle = '#fff';
       selectionOverlay.stroke(path);
@@ -1113,6 +1203,24 @@
       selectionOverlay.strokeStyle = '#18372d';
       selectionOverlay.setLineDash([7, 5]);
       selectionOverlay.stroke(path);
+      if (!tracing) {
+        const { bounds, unit, edge, scale, rotate } = selectionHandles(points);
+        selectionOverlay.setLineDash([]);
+        selectionOverlay.lineWidth = 1.25 * unit;
+        selectionOverlay.strokeRect(bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top);
+        selectionOverlay.beginPath();
+        selectionOverlay.moveTo(rotate.x, edge);
+        selectionOverlay.lineTo(rotate.x, rotate.y);
+        selectionOverlay.stroke();
+        selectionOverlay.fillStyle = '#fff';
+        const size = 9 * unit;
+        selectionOverlay.fillRect(scale.x - size / 2, scale.y - size / 2, size, size);
+        selectionOverlay.strokeRect(scale.x - size / 2, scale.y - size / 2, size, size);
+        selectionOverlay.beginPath();
+        selectionOverlay.arc(rotate.x, rotate.y, size / 2, 0, Math.PI * 2);
+        selectionOverlay.fill();
+        selectionOverlay.stroke();
+      }
       selectionOverlay.restore();
     }
 
@@ -1127,26 +1235,53 @@
       updateSelection();
     }
 
-    function connectedColorRuns(pixels, w, h, start) {
+    function bridgeBucketGaps(matches, w, h) {
+      const passable = matches.slice();
+      const directions = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+      const gapLimit = 4;
+      for (let start = 0; start < matches.length; start++) {
+        if (matches[start]) continue;
+        const x = start % w;
+        const y = Math.floor(start / w);
+        for (const [dx, dy] of directions) {
+          for (let step = 1; step <= gapLimit + 1; step++) {
+            const nx = x + dx * step;
+            const ny = y + dy * step;
+            if (nx < 0 || nx >= w || ny >= h) break;
+            if (matches[ny * w + nx]) continue;
+            const stride = dy * w + dx;
+            for (let distance = 1; distance < step; distance++) passable[start + distance * stride] = 0;
+            break;
+          }
+        }
+      }
+      return passable;
+    }
+
+    function connectedColorRuns(pixels, w, h, start, closeGaps = false) {
       const offset = start * 4;
       const alpha = pixels[offset + 3];
       const target = [pixels[offset] * alpha, pixels[offset + 1] * alpha, pixels[offset + 2] * alpha];
       const area = w * h;
+      const matches = new Uint8Array(area);
       const visited = new Uint8Array(area);
       const queue = new Int32Array(area);
       // Compare premultiplied color so nearly transparent pixels behave consistently.
       const tolerance = 24;
-      let tail = 0;
-      function visit(index) {
-        if (visited[index]) return;
-        visited[index] = 1;
+      for (let index = 0; index < area; index++) {
         const pixel = index * 4;
         const pixelAlpha = pixels[pixel + 3];
-        if (Math.abs(pixelAlpha - alpha) > tolerance
-          || Math.abs(pixels[pixel] * pixelAlpha - target[0]) > tolerance * 255
-          || Math.abs(pixels[pixel + 1] * pixelAlpha - target[1]) > tolerance * 255
-          || Math.abs(pixels[pixel + 2] * pixelAlpha - target[2]) > tolerance * 255) return;
-        visited[index] = 2;
+        if (Math.abs(pixelAlpha - alpha) <= tolerance
+          && Math.abs(pixels[pixel] * pixelAlpha - target[0]) <= tolerance * 255
+          && Math.abs(pixels[pixel + 1] * pixelAlpha - target[1]) <= tolerance * 255
+          && Math.abs(pixels[pixel + 2] * pixelAlpha - target[2]) <= tolerance * 255) matches[index] = 1;
+      }
+      const passable = closeGaps ? bridgeBucketGaps(matches, w, h) : matches;
+      if (!passable[start]) return [];
+      let tail = 0;
+      function visit(index) {
+        if (visited[index] || !passable[index]) return;
+        visited[index] = 1;
         queue[tail++] = index;
       }
 
@@ -1159,13 +1294,23 @@
         if (index >= w) visit(index - w);
         if (index < area - w) visit(index + w);
       }
+      if (closeGaps) {
+        // Extend by one pixel into translucent edges, without crossing the gap bridges.
+        for (let index = 0; index < area; index++) {
+          const edgeAlpha = pixels[index * 4 + 3];
+          if (matches[index] || !edgeAlpha || edgeAlpha === 255) continue;
+          const x = index % w;
+          if ((x > 0 && visited[index - 1] === 1) || (x < w - 1 && visited[index + 1] === 1)
+            || (index >= w && visited[index - w] === 1) || (index < area - w && visited[index + w] === 1)) visited[index] = 2;
+        }
+      }
 
       const runs = [];
       for (let row = 0; row < area; row += w) {
         for (let index = row; index < row + w;) {
           const start = index++;
-          if (visited[start] !== 2) continue;
-          while (index < row + w && visited[index] === 2) index++;
+          if (!visited[start]) continue;
+          while (index < row + w && visited[index]) index++;
           runs.push(start, index - start);
         }
       }
@@ -1187,7 +1332,11 @@
       scratchCtx.clearRect(0, 0, w, h);
       composite(scratchCtx);
       const pixels = scratchCtx.getImageData(0, 0, w, h).data;
-      const runs = connectedColorRuns(pixels, w, h, y * w + x);
+      const runs = connectedColorRuns(pixels, w, h, y * w + x, bucketGap.checked);
+      if (!runs.length) {
+        status.textContent = '補正した境界の内側を選んでください';
+        return;
+      }
       rememberColor(color.value);
       commit({ tool: 'bucket', layerId: selectedLayerId, color: color.value, runs });
     }
@@ -1218,16 +1367,16 @@
       }
     }
 
-    centerCanvas.addEventListener('click', () => { if (!drawing) setPan(0, 0); });
+    centerCanvas.addEventListener('click', () => { if (!drawing) centerView(); });
     deleteSelection.addEventListener('click', deleteLassoSelection);
     clearSelection.addEventListener('click', dismissSelection);
 
     canvas.addEventListener('pointerdown', (event) => {
       if (drawing || event.button !== 0) return;
       const bounds = canvas.getBoundingClientRect();
-      if (tool === 'pan') {
-        drawing = { id: event.pointerId, mode: 'pan', x: event.clientX, y: event.clientY,
-          width: bounds.width, height: bounds.height, start: pan };
+      if (tool === 'pan' || tool === 'ground') {
+        drawing = { id: event.pointerId, mode: tool, x: event.clientX, y: event.clientY,
+          width: bounds.width, height: bounds.height, start: tool === 'ground' ? ground : pan };
         canvas.dataset.dragging = '';
         canvas.setPointerCapture(event.pointerId);
         return;
@@ -1245,8 +1394,9 @@
         return;
       }
       if (tool === 'lasso') {
-        if (lassoSelection && ctx.isPointInPath(polygonPath(lassoSelection.points), point.x, point.y, 'evenodd')) {
-          drawing = { id: event.pointerId, mode: 'lasso-move', start: point, dx: 0, dy: 0 };
+        const transform = beginLassoTransform(point);
+        if (transform) {
+          drawing = { id: event.pointerId, ...transform };
         } else {
           lassoSelection = null;
           drawing = { id: event.pointerId, mode: 'lasso-trace', points: [point] };
@@ -1266,9 +1416,9 @@
       showDraft();
     });
     function updateGesture(event) {
-      if (drawing.mode === 'pan') {
-        const { start, x, y, width, height } = drawing;
-        setPan(start.x + (event.clientX - x) / width, start.y + (event.clientY - y) / height);
+      if (drawing.mode === 'pan' || drawing.mode === 'ground') {
+        const { mode, start, x, y, width, height } = drawing;
+        setViewOffset(mode, start.x + (event.clientX - x) / width, start.y + (event.clientY - y) / height);
         return;
       }
       if (!drawing.mode) {
@@ -1276,9 +1426,8 @@
         return;
       }
       const point = pointFrom(event, canvas.getBoundingClientRect());
-      if (drawing.mode === 'lasso-move') {
-        drawing.dx = Math.round(point.x - drawing.start.x);
-        drawing.dy = Math.round(point.y - drawing.start.y);
+      if (drawing.mode === 'lasso-transform') {
+        drawing.matrix = lassoGestureMatrix(drawing, point);
       } else {
         const last = drawing.points.at(-1);
         if (Math.hypot(point.x - last.x, point.y - last.y) >= 1) drawing.points.push(point);
@@ -1289,20 +1438,24 @@
     canvas.addEventListener('pointermove', (event) => {
       if (drawing?.id !== event.pointerId) return;
       updateGesture(event);
-      if (drawing.mode !== 'pan' && drawing.mode !== 'lasso-trace') showDraft();
+      if (!drawing.mode || drawing.mode === 'lasso-transform') showDraft();
     });
     canvas.addEventListener('pointerup', (event) => {
       if (drawing?.id !== event.pointerId) return;
       updateGesture(event);
       if (drawing.mode) {
-        const { mode, points, dx, dy } = drawing;
+        const { mode, points, matrix, kind } = drawing;
         drawing = null;
         delete canvas.dataset.dragging;
         if (mode === 'lasso-trace' && points.length >= 3) lassoSelection = { points };
-        if (mode === 'lasso-move' && (dx || dy)) {
-          const { points } = lassoSelection;
-          commit({ tool: 'lasso-edit', layerId: selectedLayerId, points, dx, dy });
-          lassoSelection = { points: points.map(({ x, y }) => ({ x: x + dx, y: y + dy })) };
+        if (mode === 'lasso-transform') {
+          if (matrix) {
+            const { points } = lassoSelection;
+            commit({ tool: 'lasso-edit', layerId: selectedLayerId, points, matrix, kind });
+            lassoSelection = { points: transformPoints(points, matrix) };
+          } else {
+            showDraft();
+          }
         }
         updateSelection();
         return;
@@ -1608,7 +1761,7 @@
         return;
       }
       const nextTool = { b: 'pen', m: 'marker', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse',
-        h: 'pan', g: 'bucket', q: 'lasso' }[key];
+        h: 'pan', j: 'ground', g: 'bucket', q: 'lasso' }[key];
       if (nextTool) selectTool(nextTool);
     });
     get('download').addEventListener('click', () => {
