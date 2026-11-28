@@ -41,6 +41,7 @@
     @media(max-width:650px){.app{grid-template-rows:57px 1fr auto}.header{padding:0 12px;gap:8px}.brand-text small{display:none}.brand strong{font-size:18px}.brand-mark{width:33px;height:33px}.header-actions{gap:5px}.header button{height:34px;padding-inline:7px}.header .download{margin-left:1px;padding-inline:8px;font-size:13px}.editor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(270px,1fr) auto}.toolbar{flex-direction:row;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line);padding:5px 6px;gap:3px}.tool{flex:1;min-height:46px;font-size:11px}.tool-divider{height:25px;width:0;border-top:0;border-left:1px solid var(--line);margin:auto 0}.workspace{padding:20px 12px}.paper{width:min(100%,520px)}.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;border-left:0;border-top:1px solid var(--line);padding:13px 12px}.setting{padding:0;border:0}.setting:last-child{grid-column:1/-1}.setting-title{margin-bottom:5px}.brush-preview{display:none}.palette{margin-top:8px}.color-field{height:38px}.color-field input{height:25px}footer{min-height:34px;padding:6px 12px}.shortcuts{display:none}}
     @media(max-width:650px){.layers{grid-column:1/-1}.layer-list{max-height:155px}}
     .footer-meta{display:flex;align-items:center;gap:12px}.version-link{white-space:nowrap;color:inherit;font-variant-numeric:tabular-nums;text-underline-offset:2px}
+    .draft-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.draft-controls select,.draft-controls button,.layer-clipboard button,.history-step{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font-size:13px}.draft-controls select{min-width:0;max-width:60%}.draft-controls button,.history-step{white-space:nowrap}.layer-clipboard{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:-3px 0 10px}.layer-clipboard button{padding-inline:3px;white-space:nowrap}.history-preview{margin:12px 0}.history-preview .split-preview-paper canvas{width:min(100%,calc(46dvh * 4 / 3));box-shadow:none;cursor:default;touch-action:auto}.history-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin:8px 0}.history-position{display:block;margin:8px 0 15px;font-size:14px;color:var(--muted)}
     @media(min-width:651px){.editor{grid-template-columns:100px minmax(0,1fr) 238px}}
     @media(min-width:651px) and (max-width:850px){.editor{grid-template-columns:84px minmax(0,1fr) 190px}}
     @media(max-width:650px){.tool-with-choice{flex:1.55}.tool-choice{width:20px}.tool-choice::after{left:6px}}
@@ -88,6 +89,10 @@
       </nav>
       <section class="workspace" aria-label="作業スペース">
         <figure class="paper">
+          <div class="draft-controls">
+            <select id="draft-branch" aria-label="下書きを切り替え"></select>
+            <button id="open-history" type="button" aria-haspopup="dialog" disabled>描画履歴</button>
+          </div>
           <figcaption><span>キャンバス</span><span>1200 × 900 px</span></figcaption>
           <canvas id="canvas" width="1200" height="900" aria-label="描画キャンバス">このブラウザーではキャンバスを表示できません。</canvas>
         </figure>
@@ -120,6 +125,7 @@
             </div>
           </div>
           <div class="layer-list" id="layer-list" role="group" aria-label="レイヤー一覧（上にあるものが手前）"></div>
+          <div class="layer-clipboard"><button id="copy-layer" type="button" aria-label="レイヤーをコピー">コピー</button><button id="paste-layer" type="button" aria-label="レイヤーをペースト" disabled>ペースト</button></div>
           <div class="setting-title"><label class="opacity-label" for="opacity">レイヤーの不透明度</label><output id="opacity-value" for="opacity">100%</output></div>
           <input class="range" id="opacity" type="range" min="0" max="100" step="1" value="100">
           <button class="clear layer-split" id="split-layer" type="button" aria-haspopup="dialog" disabled>ラフと線画に分割</button>
@@ -128,7 +134,7 @@
         <section class="setting"><button class="clear" id="clear" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>選択中のレイヤーを消去</button></section>
       </aside>
     </main>
-    <footer><span class="status" role="status"><span class="status-mark" aria-hidden="true"></span><span id="status">このブラウザーに自動保存</span></span><span class="footer-meta"><span class="shortcuts"><kbd>B</kbd> ペン　<kbd>E</kbd> 消しゴム　<kbd>Ctrl / ⌘ Z</kbd> 取り消す</span><a class="version-link" href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.0.0" target="_blank" rel="noopener">v1.0.0</a></span></footer>
+    <footer><span class="status" role="status"><span class="status-mark" aria-hidden="true"></span><span id="status">このブラウザーに自動保存</span></span><span class="footer-meta"><span class="shortcuts"><kbd>B</kbd> ペン　<kbd>E</kbd> 消しゴム　<kbd>Ctrl / ⌘ Z</kbd> 取り消す</span><a class="version-link" href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.1.0" target="_blank" rel="noopener">v1.1.0</a></span></footer>
   </div>
   <dialog class="split-dialog" id="split-dialog" aria-labelledby="split-title" aria-describedby="split-help">
     <h2 id="split-title">ラフと線画に分割</h2>
@@ -157,6 +163,21 @@
       </div>
     </form>
   </dialog>
+  <dialog class="split-dialog" id="history-dialog" aria-labelledby="history-title" aria-describedby="history-help">
+    <h2 id="history-title">描画履歴</h2>
+    <p id="history-help">時点を選んでプレビューできます。「この時点から描く」を押すと、別の下書きが作られます。</p>
+    <figure class="history-preview"><div class="split-preview-paper"><canvas id="history-preview" width="1200" height="900" aria-label="選んだ時点のキャンバス"></canvas></div></figure>
+    <div class="history-controls">
+      <button class="history-step" id="history-prev" type="button">前へ</button>
+      <input class="range" id="history-position" type="range" min="0" max="0" value="0" aria-label="描画履歴の位置">
+      <button class="history-step" id="history-next" type="button">次へ</button>
+    </div>
+    <output class="history-position" id="history-caption" for="history-position" aria-live="polite"></output>
+    <div class="split-actions">
+      <form method="dialog"><button type="submit">閉じる</button></form>
+      <button class="split-confirm" id="fork-draft" type="button">この時点から描く</button>
+    </div>
+  </dialog>
   <script>
     const get = (id) => document.getElementById(id);
     const canvas = get('canvas');
@@ -179,6 +200,14 @@
     const cleanupPreview = get('cleanup-preview').getContext('2d');
     const confirmCleanup = get('confirm-cleanup');
     const colorHistory = get('color-history');
+    const draftBranch = get('draft-branch');
+    const openHistory = get('open-history');
+    const historyDialog = get('history-dialog');
+    const historyPosition = get('history-position');
+    const historyPreview = get('history-preview').getContext('2d');
+    const historyPrev = get('history-prev');
+    const historyNext = get('history-next');
+    const pasteLayer = get('paste-layer');
     const deleteLayer = get('delete-layer');
     const opacity = get('opacity');
     const brushOpacity = get('brush-opacity');
@@ -195,7 +224,7 @@
     const linePreview = get('line-preview').getContext('2d');
     const status = get('status');
     const toolButtons = Array.from(document.querySelectorAll('[data-tool]'));
-    const storageKey = 'yohaku.canvas.v2';
+    const storageKey = 'yohaku.canvas.v3';
     const brushNames = { pen: 'ペン', marker: 'マーカー', eraser: '消しゴム' };
     const brushOpacities = { pen: 100, marker: 35, eraser: 100 };
     const palette = [
@@ -223,27 +252,45 @@
     let opacityPreview = null;
     let recentColors = [];
     let cleanupIndices = [];
+    let branches = [{ id: 1, name: '元の下書き', actions, position, selectedLayerId }];
+    let activeBranchId = 1;
+    let layerClipboard = null;
+    let historyFrame = null;
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey));
-      if (Array.isArray(saved?.actions)) {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? localStorage.getItem('yohaku.canvas.v2'));
+      if (Array.isArray(saved?.branches) && saved.branches.length && Array.isArray(saved.timeline)) {
+        branches = saved.branches.map(({ actionIds, ...branch }) => ({
+          ...branch, actions: actionIds.map((id) => saved.timeline[id]),
+        }));
+        const active = branches.find((branch) => branch.id === saved.activeBranchId) ?? branches[0];
+        activeBranchId = active.id;
+        actions = active.actions;
+        position = active.position;
+        selectedLayerId = active.selectedLayerId;
+      } else if (Array.isArray(saved?.actions)) {
         actions = saved.actions;
+        position = actions.length;
         selectedLayerId = saved.selectedLayerId ?? 1;
+      } else {
+        const previous = JSON.parse(localStorage.getItem('yohaku.canvas.v1'));
+        if (Array.isArray(previous)) actions = previous;
+        position = actions.length;
+      }
+      if (saved) {
         for (const brush of Object.keys(brushOpacities)) {
           const value = saved.brushOpacities?.[brush];
           if (Number.isInteger(value) && value >= 0 && value <= 100) brushOpacities[brush] = value;
         }
-      } else {
-        const previous = JSON.parse(localStorage.getItem('yohaku.canvas.v1'));
-        if (Array.isArray(previous)) actions = previous;
       }
-      position = actions.length;
       const colors = Array.isArray(saved?.recentColors) ? saved.recentColors : actions.slice().reverse()
         .filter((action) => action.tool !== 'eraser' && action.color).map((action) => action.color);
       recentColors = [...new Set(colors.filter((hex) => typeof hex === 'string' && /^#[0-9a-f]{6}$/i.test(hex))
         .map((hex) => hex.toUpperCase()))].slice(0, 12);
-      for (const action of actions) {
-        if (action.tool === 'add-layer') nextLayerId = Math.max(nextLayerId, action.layerId + 1);
-        if (action.tool === 'split-layer') nextLayerId = Math.max(nextLayerId, action.newLayerId + 1);
+      syncActiveBranch();
+      for (const branch of branches) {
+        for (const action of branch.actions) {
+          nextLayerId = Math.max(nextLayerId, (action.layerId ?? 1) + 1, (action.newLayerId ?? 1) + 1);
+        }
       }
     } catch {
       status.textContent = '下書きを読み込めませんでした';
@@ -474,7 +521,7 @@
       }
     }
 
-    function separateLayer(layer, index, { newLayerId, profiles }) {
+    function separateLayer(layer, index, { newLayerId, profiles }, targetLayers) {
       const strokes = layer.strokes;
       const lineArt = createLayer(newLayerId, `線画 ${newLayerId}`, layer.opacity);
       lineArt.visible = layer.visible;
@@ -482,20 +529,33 @@
       clearLayer(layer);
       routeSplitStrokes(strokes, profiles,
         (action) => drawOnLayer(layer, action), (action) => drawOnLayer(lineArt, action));
-      layers.splice(index + 1, 0, lineArt);
+      targetLayers.splice(index + 1, 0, lineArt);
     }
 
-    function applyAction(action, indexInHistory) {
+    function applyAction(action, indexInHistory, targetLayers = layers) {
       const { tool, layerId = 1 } = action;
       if (tool === 'add-layer') {
-        layers.push(createLayer(layerId));
+        targetLayers.push(createLayer(layerId));
         return;
       }
-      const index = layers.findIndex((layer) => layer.id === layerId);
+      if (tool === 'paste-layer') {
+        const { name, opacity, visible, strokes } = action.snapshot;
+        const pasted = createLayer(layerId, name, opacity);
+        pasted.visible = visible;
+        pasted.hasCustomName = true;
+        strokes.forEach((stroke, index) => {
+          strokeIndices.set(stroke, `${indexInHistory}:${index}`);
+          drawOnLayer(pasted, stroke);
+        });
+        const after = targetLayers.findIndex((layer) => layer.id === action.afterLayerId);
+        targetLayers.splice(after < 0 ? targetLayers.length : after + 1, 0, pasted);
+        return;
+      }
+      const index = targetLayers.findIndex((layer) => layer.id === layerId);
       if (index < 0) return;
-      const layer = layers[index];
+      const layer = targetLayers[index];
       if (tool === 'delete-layer') {
-        layers.splice(index, 1);
+        targetLayers.splice(index, 1);
       } else if (tool === 'opacity') {
         layer.opacity = action.opacity;
       } else if (tool === 'visibility') {
@@ -506,7 +566,7 @@
       } else if (tool === 'clear') {
         clearLayer(layer);
       } else if (tool === 'split-layer') {
-        separateLayer(layer, index, action);
+        separateLayer(layer, index, action, targetLayers);
       } else if (tool === 'stroke-erase') {
         const removed = new Set(action.indices);
         const remaining = layer.strokes.filter((stroke) => !removed.has(strokeIndices.get(stroke)));
@@ -518,9 +578,9 @@
       }
     }
 
-    function composite(surface, includePreview = false) {
+    function composite(surface, includePreview = false, sourceLayers = layers) {
       surface.save();
-      for (const layer of layers) {
+      for (const layer of sourceLayers) {
         if (!layer.visible) continue;
         const alpha = includePreview && opacityPreview?.layerId === layer.id
           ? opacityPreview.opacity : layer.opacity;
@@ -664,10 +724,15 @@
       input.select();
     }
 
+    function layersAt(step) {
+      const result = [createLayer(1)];
+      for (let i = 0; i < step; i++) applyAction(actions[i], i, result);
+      return result;
+    }
+
     function replay() {
       opacityPreview = null;
-      layers = [createLayer(1)];
-      for (let i = 0; i < position; i++) applyAction(actions[i], i);
+      layers = layersAt(position);
       updateLayers();
       showDraft();
       updateHistory();
@@ -676,15 +741,34 @@
     function updateHistory() {
       undo.disabled = position === 0;
       redo.disabled = position === actions.length;
+      openHistory.disabled = actions.length === 0;
       const layer = selectedLayer();
       clear.disabled = layer.markCount === 0;
       cleanupLayer.disabled = layer.markCount === 0;
       splitLayer.disabled = layer.profiles.size === 0;
     }
 
+    function syncActiveBranch() {
+      Object.assign(branches.find((branch) => branch.id === activeBranchId), { actions, position, selectedLayerId });
+    }
+
     function saveDraft() {
+      syncActiveBranch();
       try {
-        localStorage.setItem(storageKey, JSON.stringify({ actions: actions.slice(0, position), selectedLayerId, brushOpacities, recentColors }));
+        // Store shared history only once when multiple drafts branch from it.
+        const timeline = [];
+        const ids = new Map();
+        const savedBranches = branches.map(({ actions, ...branch }) => ({
+          ...branch,
+          actionIds: actions.map((action) => {
+            if (!ids.has(action)) {
+              ids.set(action, timeline.length);
+              timeline.push(action);
+            }
+            return ids.get(action);
+          }),
+        }));
+        localStorage.setItem(storageKey, JSON.stringify({ branches: savedBranches, timeline, activeBranchId, brushOpacities, recentColors }));
         status.textContent = '下書きを保存しました';
       } catch {
         status.textContent = '下書きを保存できませんでした';
@@ -695,7 +779,7 @@
       actions.splice(position, actions.length - position, action);
       position++;
       applyAction(action, position - 1);
-      if (['add-layer', 'delete-layer', 'opacity', 'split-layer'].includes(action.tool)) updateLayers();
+      if (['add-layer', 'delete-layer', 'opacity', 'paste-layer', 'split-layer'].includes(action.tool)) updateLayers();
       showDraft();
       updateHistory();
       saveDraft();
@@ -708,6 +792,102 @@
       replay();
       saveDraft();
     }
+
+    function updateBranchChoices() {
+      draftBranch.replaceChildren(...branches.map((branch) => {
+        const option = document.createElement('option');
+        option.value = branch.id;
+        option.textContent = branch.name;
+        return option;
+      }));
+      draftBranch.value = activeBranchId;
+    }
+
+    function switchBranch(branch) {
+      syncActiveBranch();
+      activeBranchId = branch.id;
+      ({ actions, position, selectedLayerId } = branch);
+      updateBranchChoices();
+      replay();
+      saveDraft();
+    }
+
+    const historyNames = {
+      ...brushNames, line: '直線', rect: '四角', ellipse: '円・楕円',
+      'add-layer': 'レイヤーを追加', 'delete-layer': 'レイヤーを削除',
+      'rename-layer': 'レイヤー名を変更', 'paste-layer': 'レイヤーをペースト',
+      'split-layer': 'ラフと線画に分割', 'stroke-erase': '線・点を削除',
+      opacity: '不透明度を変更', visibility: '表示を切り替え', clear: 'レイヤーを消去',
+    };
+
+    function updateHistoryPreview() {
+      const step = Number(historyPosition.value);
+      const action = actions[step - 1];
+      const name = action ? (penNames[action.penStyle] ?? historyNames[action.tool]) : '描き始め';
+      get('history-caption').value = `${step} / ${actions.length} · ${name}${step === position ? '（現在）' : ''}`;
+      historyPrev.disabled = step === 0;
+      historyNext.disabled = step === actions.length;
+      historyPreview.clearRect(0, 0, canvas.width, canvas.height);
+      composite(historyPreview, false, step === position ? layers : layersAt(step));
+    }
+
+    function scheduleHistoryPreview() {
+      if (historyFrame !== null) return;
+      historyFrame = requestAnimationFrame(() => {
+        historyFrame = null;
+        if (historyDialog.open) updateHistoryPreview();
+      });
+    }
+
+    draftBranch.addEventListener('change', () => {
+      if (drawing) { draftBranch.value = activeBranchId; return; }
+      const branch = branches.find((entry) => entry.id === Number(draftBranch.value));
+      if (branch && branch.id !== activeBranchId) switchBranch(branch);
+    });
+    openHistory.addEventListener('click', () => {
+      if (drawing) return;
+      historyPosition.max = actions.length;
+      historyPosition.value = position;
+      updateHistoryPreview();
+      historyDialog.showModal();
+    });
+    historyPosition.addEventListener('input', scheduleHistoryPreview);
+    historyPrev.addEventListener('click', () => {
+      historyPosition.stepDown();
+      updateHistoryPreview();
+    });
+    historyNext.addEventListener('click', () => {
+      historyPosition.stepUp();
+      updateHistoryPreview();
+    });
+    get('fork-draft').addEventListener('click', () => {
+      const step = Number(historyPosition.value);
+      const branch = { id: branches.length + 1, name: `分岐 ${branches.length}（操作 ${step} から）`,
+        actions: actions.slice(0, step), position: step, selectedLayerId };
+      branches.push(branch);
+      historyDialog.close();
+      switchBranch(branch);
+      draftBranch.focus();
+    });
+    get('copy-layer').addEventListener('click', () => {
+      if (drawing) return;
+      const { name, opacity, visible, strokes } = selectedLayer();
+      // Strokes themselves are immutable after a gesture, but the layer list of strokes can change.
+      layerClipboard = { name, opacity, visible, strokes: strokes.slice() };
+      pasteLayer.disabled = false;
+      pasteLayer.title = `「${name}」をペースト`;
+      status.textContent = `「${name}」をコピーしました`;
+    });
+    pasteLayer.addEventListener('click', () => {
+      if (drawing || !layerClipboard) return;
+      const afterLayerId = selectedLayerId;
+      const layerId = nextLayerId++;
+      selectedLayerId = layerId;
+      const snapshot = structuredClone(layerClipboard);
+      snapshot.name += '（コピー）';
+      commit({ tool: 'paste-layer', layerId, afterLayerId, snapshot });
+      layerList.querySelector('.layer-row[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+    });
 
     function pointFrom(event, bounds) {
       return {
@@ -922,7 +1102,7 @@
       layerList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
     });
     document.addEventListener('keydown', (event) => {
-      if (splitDialog.open || cleanupDialog.open || event.altKey) return;
+      if (splitDialog.open || cleanupDialog.open || historyDialog.open || event.altKey) return;
       if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target instanceof HTMLSelectElement) return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
@@ -957,6 +1137,7 @@
     });
     updateColorHistory();
     updateSettings();
+    updateBranchChoices();
     replay();
   </script>
 </body>
