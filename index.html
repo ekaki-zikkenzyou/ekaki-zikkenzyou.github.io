@@ -28,8 +28,7 @@
     .layers{min-width:0}.layer-actions{display:flex;gap:5px}.layer-action{display:grid;place-items:center;width:32px;height:32px;padding:0;background:#fff;border:1px solid var(--line);border-radius:7px}.layer-action:not(:disabled):hover{background:#eaf0ea}.layer-action .icon{width:17px;height:17px}
     .layer-list{display:grid;gap:4px;max-height:195px;overflow:auto;padding:3px;margin:-3px -3px 12px}.layer-entry{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:4px}.layer-visibility{display:grid;place-items:center;min-height:35px;cursor:pointer}.layer-visibility input{width:16px;height:16px;margin:0;accent-color:#47704d;cursor:pointer}.layer-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:35px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}.layer-row:hover{background:#edf2ed}.layer-row[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;font-weight:700}.layer-entry[data-visible="false"] .layer-row span{color:var(--muted)}.layer-row span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}.opacity-label{font-size:13px;font-weight:650}
     .brush-opacity-title{margin:9px 0 3px}.brush-preview{height:50px}.layer-split{margin-top:9px;background:white;font-weight:650}
-    .eraser-tools{display:flex;align-items:center;min-width:0}.eraser-tools .tool{flex:1;min-width:0}.eraser-choice{position:relative;flex:none;width:23px;margin-left:1px}.eraser-choice::after{content:'';position:absolute;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);top:12px;left:8px;pointer-events:none}.eraser-choice select{appearance:none;width:100%;height:32px;cursor:pointer;color:transparent;border:1px solid var(--line);border-radius:6px;background:white}.eraser-choice option{color:var(--ink)}.eraser-choice select:focus-visible,.pen-style select:focus-visible{outline:2px solid #47752d;outline-offset:2px}
-    .pen-style{margin:0 0 10px;font-size:13px;font-weight:650}.pen-style select{display:block;width:100%;margin-top:5px;padding:6px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}
+    .tool-with-choice{display:flex;align-items:center;min-width:0}.tool-with-choice .tool{flex:1;min-width:0}.tool-choice{position:relative;flex:none;width:23px;margin-left:1px}.tool-choice::after{content:'';position:absolute;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);top:12px;left:8px;pointer-events:none}.tool-choice select{appearance:none;width:100%;height:32px;cursor:pointer;color:transparent;border:1px solid var(--line);border-radius:6px;background:white}.tool-choice option{color:var(--ink)}.tool-choice select:focus-visible{outline:2px solid #47752d;outline-offset:2px}
     .split-dialog{width:min(710px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:clamp(12px,3vw,22px);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 52px #18372d33}.split-dialog::backdrop{background:#142b2280}.split-dialog h2{margin:0;font-size:20px}.split-dialog p{margin:8px 0 14px;font-size:14px;line-height:1.55;color:var(--muted)}
     .split-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.split-preview figure{min-width:0;margin:0}.split-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.split-preview-paper{display:grid;place-items:center;overflow:hidden;background:white;border:1px solid var(--line);border-radius:7px}.split-preview canvas{width:min(100%,calc(30dvh * 4 / 3));background:transparent;border-radius:0;box-shadow:none;cursor:default;touch-action:auto}
     .split-profiles{display:grid;gap:5px;max-height:min(33dvh,260px);overflow:auto;padding:4px;margin:0 -4px}.split-profile{display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 8px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px;cursor:pointer}.split-profile input{flex:none;margin:0;accent-color:#47704d}.profile-color{width:17px;height:17px;flex:none;border:1px solid #0002;border-radius:5px}.profile-count{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--muted)}
@@ -42,7 +41,7 @@
     @media(max-width:650px){.layers{grid-column:1/-1}.layer-list{max-height:155px}}
     @media(min-width:651px){.editor{grid-template-columns:100px minmax(0,1fr) 238px}}
     @media(min-width:651px) and (max-width:850px){.editor{grid-template-columns:84px minmax(0,1fr) 190px}}
-    @media(max-width:650px){.eraser-tools{flex:1.55}.eraser-choice{width:20px}.eraser-choice::after{left:6px}}
+    @media(max-width:650px){.tool-with-choice{flex:1.55}.tool-choice{width:20px}.tool-choice::after{left:6px}}
   </style>
 </head>
 <body>
@@ -71,11 +70,14 @@
     </header>
     <main class="editor">
       <nav class="toolbar" aria-label="描画ツール">
-        <button class="tool" type="button" data-tool="pen" aria-pressed="true" title="ペン (B)"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg>ペン</button>
+        <div class="tool-with-choice">
+          <button class="tool" type="button" data-tool="pen" aria-pressed="true" title="ペン (B)"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg>ペン</button>
+          <span class="tool-choice"><select id="pen-style" aria-label="ペンの種類" title="ペンの種類"><option value="regular">普通のペン</option><option value="brush">筆</option><option value="pencil">鉛筆</option></select></span>
+        </div>
         <button class="tool" type="button" data-tool="marker" aria-pressed="false" title="マーカー (M)"><svg class="icon" aria-hidden="true"><use href="#i-marker"/></svg>マーカー</button>
-        <div class="eraser-tools">
+        <div class="tool-with-choice">
           <button class="tool" type="button" data-tool="eraser" aria-pressed="false" title="消しゴム (E)"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>消しゴム</button>
-          <span class="eraser-choice"><select id="eraser-mode" aria-label="消しゴムの種類" title="消しゴムの種類"><option value="partial">触れた部分を消す</option><option value="whole">触れた線を丸ごと消す</option></select></span>
+          <span class="tool-choice"><select id="eraser-mode" aria-label="消しゴムの種類" title="消しゴムの種類"><option value="partial">触れた部分を消す</option><option value="whole">触れた線を丸ごと消す</option></select></span>
         </div>
         <hr class="tool-divider">
         <button class="tool" type="button" data-tool="line" aria-pressed="false" title="直線 (L)"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>直線</button>
@@ -95,7 +97,6 @@
           <div id="palette" class="palette" role="group" aria-label="カラーパレット"></div>
         </section>
         <section class="setting">
-          <div class="pen-style" id="pen-style-controls"><label for="pen-style">ペンの種類</label><select id="pen-style"><option value="regular">普通のペン</option><option value="brush">筆</option><option value="pencil">鉛筆</option></select></div>
           <div class="setting-title"><h2><label for="width">線の太さ</label></h2><output id="width-value" for="width">7 px</output></div>
           <input class="range" id="width" type="range" min="1" max="48" value="7">
           <div id="brush-opacity-controls">
@@ -233,7 +234,7 @@
       get('color-value').value = color.value.toUpperCase();
       get('width-value').value = `${width.value} px`;
       const alpha = brushOpacities[tool] ?? 100;
-      get('pen-style-controls').hidden = tool !== 'pen';
+      penStyle.title = `ペンの種類：${penNames[penStyle.value]}`;
       eraserMode.title = `消しゴムの種類：${eraserMode.selectedOptions[0].textContent}`;
       get('brush-opacity-controls').hidden = !Object.hasOwn(brushOpacities, tool)
         || (tool === 'eraser' && eraserMode.value === 'whole');
@@ -693,6 +694,7 @@
     toolButtons.forEach((button) => button.addEventListener('click', () => selectTool(button.dataset.tool)));
     color.addEventListener('input', updateSettings);
     width.addEventListener('input', updateSettings);
+    penStyle.addEventListener('change', () => selectTool('pen'));
     eraserMode.addEventListener('change', () => selectTool('eraser'));
     brushOpacity.addEventListener('input', () => {
       brushOpacities[tool] = Number(brushOpacity.value);
