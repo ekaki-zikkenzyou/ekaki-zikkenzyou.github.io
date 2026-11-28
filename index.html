@@ -28,7 +28,8 @@
     .layers{min-width:0}.layer-actions{display:flex;gap:5px}.layer-action{display:grid;place-items:center;width:32px;height:32px;padding:0;background:#fff;border:1px solid var(--line);border-radius:7px}.layer-action:not(:disabled):hover{background:#eaf0ea}.layer-action .icon{width:17px;height:17px}
     .layer-list{display:grid;gap:4px;max-height:195px;overflow:auto;padding:3px;margin:-3px -3px 12px}.layer-entry{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:4px}.layer-visibility{display:grid;place-items:center;min-height:35px;cursor:pointer}.layer-visibility input{width:16px;height:16px;margin:0;accent-color:#47704d;cursor:pointer}.layer-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:35px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}.layer-row:hover{background:#edf2ed}.layer-row[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;font-weight:700}.layer-entry[data-visible="false"] .layer-row span{color:var(--muted)}.layer-row span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}.opacity-label{font-size:13px;font-weight:650}
     .brush-opacity-title{margin:9px 0 3px}.brush-preview{height:50px}.layer-split{margin-top:9px;background:white;font-weight:650}
-    .eraser-mode{margin-top:9px;font-size:13px;font-weight:650}.eraser-mode select{display:block;width:100%;margin-top:5px;padding:6px 4px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}
+    .eraser-tools{display:flex;align-items:center;min-width:0}.eraser-tools .tool{flex:1;min-width:0}.eraser-choice{position:relative;flex:none;width:23px;margin-left:1px}.eraser-choice::after{content:'';position:absolute;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);top:12px;left:8px;pointer-events:none}.eraser-choice select{appearance:none;width:100%;height:32px;cursor:pointer;color:transparent;border:1px solid var(--line);border-radius:6px;background:white}.eraser-choice option{color:var(--ink)}.eraser-choice select:focus-visible,.pen-style select:focus-visible{outline:2px solid #47752d;outline-offset:2px}
+    .pen-style{margin:0 0 10px;font-size:13px;font-weight:650}.pen-style select{display:block;width:100%;margin-top:5px;padding:6px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}
     .split-dialog{width:min(710px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:clamp(12px,3vw,22px);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 52px #18372d33}.split-dialog::backdrop{background:#142b2280}.split-dialog h2{margin:0;font-size:20px}.split-dialog p{margin:8px 0 14px;font-size:14px;line-height:1.55;color:var(--muted)}
     .split-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.split-preview figure{min-width:0;margin:0}.split-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.split-preview-paper{display:grid;place-items:center;overflow:hidden;background:white;border:1px solid var(--line);border-radius:7px}.split-preview canvas{width:min(100%,calc(30dvh * 4 / 3));background:transparent;border-radius:0;box-shadow:none;cursor:default;touch-action:auto}
     .split-profiles{display:grid;gap:5px;max-height:min(33dvh,260px);overflow:auto;padding:4px;margin:0 -4px}.split-profile{display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 8px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px;cursor:pointer}.split-profile input{flex:none;margin:0;accent-color:#47704d}.profile-color{width:17px;height:17px;flex:none;border:1px solid #0002;border-radius:5px}.profile-count{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--muted)}
@@ -39,6 +40,9 @@
     @media(max-width:850px){.editor{grid-template-columns:68px minmax(0,1fr) 190px}.settings{padding:22px 13px}.toolbar{padding-inline:6px}.workspace{padding-inline:20px}.palette{gap:5px}}
     @media(max-width:650px){.app{grid-template-rows:57px 1fr auto}.header{padding:0 12px;gap:8px}.brand-text small{display:none}.brand strong{font-size:18px}.brand-mark{width:33px;height:33px}.header-actions{gap:5px}.header button{height:34px;padding-inline:7px}.header .download{margin-left:1px;padding-inline:8px;font-size:13px}.editor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(270px,1fr) auto}.toolbar{flex-direction:row;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line);padding:5px 6px;gap:3px}.tool{flex:1;min-height:46px;font-size:11px}.tool-divider{height:25px;width:0;border-top:0;border-left:1px solid var(--line);margin:auto 0}.workspace{padding:20px 12px}.paper{width:min(100%,520px)}.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;border-left:0;border-top:1px solid var(--line);padding:13px 12px}.setting{padding:0;border:0}.setting:last-child{grid-column:1/-1}.setting-title{margin-bottom:5px}.brush-preview{display:none}.palette{margin-top:8px}.color-field{height:38px}.color-field input{height:25px}footer{min-height:34px;padding:6px 12px}.shortcuts{display:none}}
     @media(max-width:650px){.layers{grid-column:1/-1}.layer-list{max-height:155px}}
+    @media(min-width:651px){.editor{grid-template-columns:100px minmax(0,1fr) 238px}}
+    @media(min-width:651px) and (max-width:850px){.editor{grid-template-columns:84px minmax(0,1fr) 190px}}
+    @media(max-width:650px){.eraser-tools{flex:1.55}.eraser-choice{width:20px}.eraser-choice::after{left:6px}}
   </style>
 </head>
 <body>
@@ -69,7 +73,10 @@
       <nav class="toolbar" aria-label="描画ツール">
         <button class="tool" type="button" data-tool="pen" aria-pressed="true" title="ペン (B)"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg>ペン</button>
         <button class="tool" type="button" data-tool="marker" aria-pressed="false" title="マーカー (M)"><svg class="icon" aria-hidden="true"><use href="#i-marker"/></svg>マーカー</button>
-        <button class="tool" type="button" data-tool="eraser" aria-pressed="false" title="消しゴム (E)"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>消しゴム</button>
+        <div class="eraser-tools">
+          <button class="tool" type="button" data-tool="eraser" aria-pressed="false" title="消しゴム (E)"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>消しゴム</button>
+          <span class="eraser-choice"><select id="eraser-mode" aria-label="消しゴムの種類" title="消しゴムの種類"><option value="partial">触れた部分を消す</option><option value="whole">触れた線を丸ごと消す</option></select></span>
+        </div>
         <hr class="tool-divider">
         <button class="tool" type="button" data-tool="line" aria-pressed="false" title="直線 (L)"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>直線</button>
         <button class="tool" type="button" data-tool="rect" aria-pressed="false" title="四角 (R)"><svg class="icon" aria-hidden="true"><use href="#i-rect"/></svg>四角</button>
@@ -88,12 +95,9 @@
           <div id="palette" class="palette" role="group" aria-label="カラーパレット"></div>
         </section>
         <section class="setting">
+          <div class="pen-style" id="pen-style-controls"><label for="pen-style">ペンの種類</label><select id="pen-style"><option value="regular">普通のペン</option><option value="brush">筆</option><option value="pencil">鉛筆</option></select></div>
           <div class="setting-title"><h2><label for="width">線の太さ</label></h2><output id="width-value" for="width">7 px</output></div>
           <input class="range" id="width" type="range" min="1" max="48" value="7">
-          <div class="eraser-mode" id="eraser-mode-controls" hidden>
-            <label for="eraser-mode">消しゴムの種類</label>
-            <select id="eraser-mode"><option value="partial">触れた部分を消す</option><option value="whole">触れた線を丸ごと消す</option></select>
-          </div>
           <div id="brush-opacity-controls">
             <div class="setting-title brush-opacity-title"><label class="opacity-label" id="brush-opacity-label" for="brush-opacity">ペンの不透明度</label><output id="brush-opacity-value" for="brush-opacity">100%</output></div>
             <input class="range" id="brush-opacity" type="range" min="0" max="100" step="1" value="100">
@@ -165,6 +169,8 @@
     const opacity = get('opacity');
     const brushOpacity = get('brush-opacity');
     const eraserMode = get('eraser-mode');
+    const penStyle = get('pen-style');
+    const penNames = { regular: '普通のペン', brush: '筆', pencil: '鉛筆' };
     const strokeIndices = new WeakMap();
     const strokeGeometry = new WeakMap();
     const splitLayer = get('split-layer');
@@ -227,7 +233,8 @@
       get('color-value').value = color.value.toUpperCase();
       get('width-value').value = `${width.value} px`;
       const alpha = brushOpacities[tool] ?? 100;
-      get('eraser-mode-controls').hidden = tool !== 'eraser';
+      get('pen-style-controls').hidden = tool !== 'pen';
+      eraserMode.title = `消しゴムの種類：${eraserMode.selectedOptions[0].textContent}`;
       get('brush-opacity-controls').hidden = !Object.hasOwn(brushOpacities, tool)
         || (tool === 'eraser' && eraserMode.value === 'whole');
       get('brush-opacity-label').textContent = `${brushNames[tool] ?? ''}の不透明度`;
@@ -254,12 +261,15 @@
 
     function strokeProfile(action) {
       if (action.tool !== 'pen' && action.tool !== 'marker') return null;
-      return JSON.stringify([action.tool, action.color.toUpperCase(), action.width, strokeOpacity(action)]);
+      const profile = [action.tool, action.color.toUpperCase(), action.width, strokeOpacity(action)];
+      // Retain old keys so previously saved layer splits can still be replayed.
+      if (action.tool === 'pen' && action.penStyle && action.penStyle !== 'regular') profile.push(action.penStyle);
+      return JSON.stringify(profile);
     }
 
     function paint(surface, action) {
       const { tool, width, color } = action;
-      const { path, dot } = geometryFor(action);
+      const { path, dot, texture } = geometryFor(action);
       surface.save();
       surface.lineCap = 'round';
       surface.lineJoin = 'round';
@@ -268,9 +278,61 @@
       surface.fillStyle = color;
       surface.globalAlpha = strokeOpacity(action) / 100;
       if (tool === 'eraser') surface.globalCompositeOperation = 'destination-out';
-      if (dot) surface.fill(path);
-      else surface.stroke(path);
+      if (action.penStyle === 'brush') {
+        surface.fill(texture);
+      } else if (action.penStyle === 'pencil') {
+        surface.globalAlpha *= 0.65;
+        surface.lineWidth = Math.max(0.6, width * 0.4);
+        if (!dot) surface.stroke(path);
+        surface.fill(texture);
+      } else if (dot) {
+        surface.fill(path);
+      } else {
+        surface.stroke(path);
+      }
       surface.restore();
+    }
+
+    function makePenTexture(points, width, style) {
+      const texture = new Path2D();
+      const spacing = style === 'brush' ? Math.max(0.35, width * 0.15) : Math.max(0.8, width * 0.16);
+      const length = points.reduce((sum, point, index) => {
+        const previous = points[index - 1];
+        return previous ? sum + Math.hypot(point.x - previous.x, point.y - previous.y) : sum;
+      }, 0);
+      let walked = 0;
+      let next = 0;
+      let stamp = 0;
+      for (let index = 0; index < points.length; index++) {
+        const end = points[index];
+        const start = points[index - 1] ?? end;
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const distance = Math.hypot(dx, dy);
+        const endDistance = walked + distance;
+        while (next <= endDistance || (index === points.length - 1 && distance > 0)) {
+          const at = Math.min(next, endDistance);
+          const progress = distance ? (at - walked) / distance : 0;
+          let x = start.x + dx * progress;
+          let y = start.y + dy * progress;
+          let radius;
+          if (style === 'brush') {
+            const taper = Math.min(at, length - at) / Math.max(2, width);
+            radius = width * (length ? 0.22 + 0.28 * Math.min(1, taper) : 0.38);
+          } else {
+            const variation = Math.sin(stamp++ * 12.9898) * 0.37;
+            x += distance ? -dy / distance * width * variation : 0;
+            y += distance ? dx / distance * width * variation : 0;
+            radius = Math.max(0.35, width * (length ? 0.095 + Math.abs(variation) * 0.1 : 0.24));
+          }
+          texture.moveTo(x + radius, y);
+          texture.arc(x, y, radius, 0, Math.PI * 2);
+          if (at === endDistance && index === points.length - 1) break;
+          next += spacing;
+        }
+        walked = endDistance;
+      }
+      return texture;
     }
 
     function geometryFor(action) {
@@ -299,7 +361,9 @@
         bounds.top = Math.min(bounds.top, point.y);
         bounds.bottom = Math.max(bounds.bottom, point.y);
       }
-      const geometry = { path, dot, bounds, end, length: points.length };
+      const texture = action.penStyle === 'brush' || action.penStyle === 'pencil'
+        ? makePenTexture(points, width, action.penStyle) : null;
+      const geometry = { path, dot, texture, bounds, end, length: points.length };
       strokeGeometry.set(action, geometry);
       return geometry;
     }
@@ -593,6 +657,7 @@
       const point = pointFrom(event, canvas.getBoundingClientRect());
       const shape = ['line', 'rect', 'ellipse'].includes(tool);
       drawing = { id: event.pointerId, shape, action: { tool, layerId: selectedLayerId, color: color.value, width: Number(width.value), brushOpacity: alpha, points: [point] } };
+      if (tool === 'pen' && penStyle.value !== 'regular') drawing.action.penStyle = penStyle.value;
       if (whole) {
         drawing.hits = new Set();
         findTouchedStrokes(drawing, point, point);
@@ -628,7 +693,7 @@
     toolButtons.forEach((button) => button.addEventListener('click', () => selectTool(button.dataset.tool)));
     color.addEventListener('input', updateSettings);
     width.addEventListener('input', updateSettings);
-    eraserMode.addEventListener('change', updateSettings);
+    eraserMode.addEventListener('change', () => selectTool('eraser'));
     brushOpacity.addEventListener('input', () => {
       brushOpacities[tool] = Number(brushOpacity.value);
       updateSettings();
@@ -711,7 +776,7 @@
     splitLayer.addEventListener('click', () => {
       if (drawing) return;
       const rows = Array.from(selectedLayer().profiles, ([key, count]) => {
-        const [brush, ink, size, alpha] = JSON.parse(key);
+        const [brush, ink, size, alpha, style = 'regular'] = JSON.parse(key);
         const row = document.createElement('label');
         row.className = 'split-profile';
         const checkbox = document.createElement('input');
@@ -722,7 +787,7 @@
         swatch.style.backgroundColor = ink;
         swatch.setAttribute('aria-hidden', 'true');
         const label = document.createElement('span');
-        label.textContent = `${brushNames[brush]} ${ink} · ${size} px · ${alpha}%`;
+        label.textContent = `${brush === 'pen' ? penNames[style] : brushNames[brush]} ${ink} · ${size} px · ${alpha}%`;
         const total = document.createElement('span');
         total.className = 'profile-count';
         total.textContent = `${count} 本`;
@@ -746,7 +811,7 @@
     });
     document.addEventListener('keydown', (event) => {
       if (splitDialog.open || renameDialog.open || event.altKey) return;
-      if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target === eraserMode) return;
+      if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target instanceof HTMLSelectElement) return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
         if (key === 'z' || key === 'y') {
