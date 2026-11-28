@@ -19,15 +19,17 @@
     .toolbar{background:var(--panel);border-right:1px solid var(--line);padding:21px 10px;display:flex;flex-direction:column;gap:7px}
     .tool{display:grid;justify-items:center;align-content:center;gap:4px;min-height:53px;padding:5px 2px;border-radius:8px;border:1px solid transparent;background:transparent;font-size:12px;white-space:nowrap}.tool .icon{width:21px;height:21px}.tool:hover{background:#edf2ed}.tool[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;color:#264f32;font-weight:700}.tool-divider{border:0;border-top:1px solid var(--line);width:32px;margin:3px auto}
     .workspace{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:11px;min-width:0;min-height:0;padding:24px clamp(18px,3.5vw,56px);background-color:#e8ede8;background-image:radial-gradient(#a6b5a9 0.85px,transparent 0.85px);background-size:16px 16px}
-    .canvas-viewport{overflow:hidden;padding:4px;margin:-4px}.canvas-sheet{position:relative}.canvas-ground{position:absolute;inset:0;background:#fff;border-radius:3px;box-shadow:0 1px 2px #233b3024,0 9px 28px #233b3022;pointer-events:none}#canvas{position:relative;background:transparent;box-shadow:none}.canvas-sheet .selection-overlay{position:absolute;inset:0;background:transparent;box-shadow:none;pointer-events:none}
+    .canvas-viewport{overflow:hidden;padding:4px;margin:-4px auto;width:min(calc(100% + 8px),calc(max(220px,100dvh - 220px) * var(--canvas-ratio,1.333333) + 8px))}.canvas-sheet{position:relative}.canvas-ground{position:absolute;inset:0;background:#fff;border-radius:3px;box-shadow:0 1px 2px #233b3024,0 9px 28px #233b3022;pointer-events:none}#canvas{position:relative;background:transparent;box-shadow:none}.canvas-sheet .selection-overlay{position:absolute;inset:0;background:transparent;box-shadow:none;pointer-events:none}
     #canvas:is([data-tool="pan"],[data-tool="ground"]){cursor:grab}#canvas[data-dragging]{cursor:grabbing}
     .toolbar .bucket-control{display:flex;align-items:center;gap:3px;min-width:0}.bucket-control .tool{flex:1;min-width:0}.bucket-gap{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;white-space:nowrap;cursor:pointer}.bucket-gap input{margin:0;accent-color:#47704d}
     @media(max-width:650px){.toolbar .bucket-control{flex:1 0 29%}}
+    .split-dialog canvas{max-height:46dvh;object-fit:contain}
+    .options-dialog{width:min(440px,calc(100% - 28px))}.options-fields{display:flex;gap:12px;margin:12px 0;align-items:end}.options-fields label{display:grid;gap:5px;flex:1;min-width:0;font-size:14px;font-weight:650}.options-fields input{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink)}
     .selection-help{align-self:center;color:var(--muted);font-size:13px}
     .selection-controls{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.selection-controls[hidden]{display:none}
     .selection-controls button{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}
     @media(max-width:650px){.toolbar{flex-wrap:wrap}.toolbar>.tool,.toolbar>.tool-with-choice{flex:1 0 16%}.toolbar .tool-divider{display:none}}
-    .paper{width:min(100%, calc((100dvh - 195px) * 4 / 3), 1100px);min-width:0;margin:0}.paper figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;color:#41574a;font-size:12px;letter-spacing:.035em;font-weight:650}.paper figcaption span:last-child{font-variant-numeric:tabular-nums}
+    .paper{width:min(100%, max(320px,calc(max(220px,100dvh - 220px) * var(--canvas-ratio,1.333333))), 1100px);min-width:0;margin:0}.paper figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;color:#41574a;font-size:12px;letter-spacing:.035em;font-weight:650}.paper figcaption span:last-child{font-variant-numeric:tabular-nums}
     canvas{width:100%;height:auto;display:block;background:white;border-radius:3px;box-shadow:0 1px 2px #233b3024,0 9px 28px #233b3022;cursor:crosshair;touch-action:none;user-select:none}
     .settings{background:var(--panel);border-left:1px solid var(--line);padding:26px 21px;display:flex;flex-direction:column;gap:22px}.settings h2{font-size:15px;margin:0;font-weight:740}.setting-title{justify-content:space-between;gap:9px;margin-bottom:12px}.setting-title output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.setting{border-bottom:1px solid var(--line);padding-bottom:22px}.setting:last-child{border:0;padding:0}.color-field{position:relative;display:flex;align-items:center;gap:10px;height:44px;background:white;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}.color-field input{width:32px;height:30px;padding:0;border:0;background:none;cursor:pointer}.color-field input::-webkit-color-swatch-wrapper{padding:0}.color-field input::-webkit-color-swatch{border:1px solid #0002;border-radius:5px}.color-field input::-moz-color-swatch{border:1px solid #0002;border-radius:5px}
     .palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}.swatch{width:100%;aspect-ratio:1;border:1px solid #22392b28;border-radius:6px;padding:0;background:var(--swatch)}.swatch[aria-pressed="true"]{outline:2px solid #47704d;outline-offset:2px}.swatch:hover{transform:translateY(-1px)}
@@ -84,7 +86,7 @@
       <div class="header-actions">
         <button id="undo" type="button" title="取り消す (Ctrl / ⌘ + Z)" aria-label="取り消す" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
         <button id="redo" type="button" title="やり直す (Ctrl / ⌘ + Shift + Z)" aria-label="やり直す" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
-        <button id="download" class="download" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>PNG保存</button>
+        <button id="download" class="download" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>PNG保存</button>
       </div>
     </header>
     <main class="editor">
@@ -111,14 +113,15 @@
         <button class="tool" type="button" data-tool="ellipse" aria-pressed="false" title="円・楕円 (O)"><svg class="icon" aria-hidden="true"><use href="#i-ellipse"/></svg>円・楕円</button>
       </nav>
       <section class="workspace" aria-label="作業スペース">
-        <figure class="paper">
+        <figure class="paper" id="paper">
           <div class="draft-controls">
             <select id="draft-branch" aria-label="下書きを切り替え"></select>
             <button id="open-history" type="button" aria-haspopup="dialog" disabled>描画履歴</button>
+            <button id="open-size" type="button" aria-haspopup="dialog">サイズ変更</button>
             <button id="center-canvas" type="button" disabled>中央に戻す</button>
             <button class="reset-button" id="open-reset" type="button" aria-haspopup="dialog">一からやり直す</button>
           </div>
-          <figcaption><span>キャンバス</span><span>1200 × 900 px</span></figcaption>
+          <figcaption><span>キャンバス</span><span id="canvas-dimensions">1200 × 900 px</span></figcaption>
           <div class="selection-controls" id="selection-controls" hidden>
             <button id="delete-selection" type="button" disabled>選択範囲を消去</button>
             <button id="clear-selection" type="button" disabled>選択解除</button>
@@ -231,10 +234,43 @@
       <button class="reset-confirm" id="confirm-reset" type="button">すべて消してやり直す</button>
     </div>
   </dialog>
+  <dialog class="split-dialog options-dialog" id="size-dialog" aria-labelledby="size-title" aria-describedby="size-help">
+    <h2 id="size-title">キャンバスサイズ</h2>
+    <p id="size-help">絵の大きさはそのままです。小さくすると右端・下端のはみ出した部分を切り取ります。取り消しで元に戻せます。</p>
+    <form id="size-form">
+      <div class="options-fields">
+        <label>幅（px）<input id="canvas-width" type="number" min="1" max="4096" step="1" required autofocus></label>
+        <label>高さ（px）<input id="canvas-height" type="number" min="1" max="4096" step="1" required></label>
+      </div>
+      <div class="split-actions">
+        <button id="cancel-size" type="button">キャンセル</button>
+        <button class="split-confirm" type="submit">サイズを変更</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="split-dialog options-dialog" id="download-dialog" aria-labelledby="download-title">
+    <h2 id="download-title">PNG保存</h2>
+    <form id="download-form">
+      <div class="options-fields">
+        <label>ファイル名<input id="download-filename" type="text" value="yohaku" maxlength="120" autofocus></label>
+        <span aria-hidden="true">.png</span>
+      </div>
+      <div class="split-actions">
+        <button id="cancel-download" type="button">キャンセル</button>
+        <button class="split-confirm" type="submit">PNGを保存</button>
+      </div>
+    </form>
+  </dialog>
   <script>
     const get = (id) => document.getElementById(id);
     const canvas = get('canvas');
     const ctx = canvas.getContext('2d');
+    const initialSize = { width: canvas.width, height: canvas.height };
+    const sizeDialog = get('size-dialog');
+    const downloadDialog = get('download-dialog');
+    const canvasWidth = get('canvas-width');
+    const canvasHeight = get('canvas-height');
+    const filename = get('download-filename');
     const draft = document.createElement('canvas');
     draft.width = canvas.width;
     draft.height = canvas.height;
@@ -441,7 +477,28 @@
       return action.tool === 'eraser' || action.tool === 'cleanup-mask' || action.tool === 'lasso-edit';
     }
 
+    function setSurfaceSize(image, width, height) {
+      if (image.width !== width) image.width = width;
+      if (image.height !== height) image.height = height;
+    }
+
+    function resizeSurface(surface, width, height) {
+      const image = surface.canvas;
+      if (image.width === width && image.height === height) return;
+      const copyWidth = Math.min(image.width, width);
+      const copyHeight = Math.min(image.height, height);
+      setSurfaceSize(scratch, copyWidth, copyHeight);
+      scratchCtx.clearRect(0, 0, copyWidth, copyHeight);
+      scratchCtx.drawImage(image, 0, 0);
+      setSurfaceSize(image, width, height);
+      surface.drawImage(scratch, 0, 0);
+    }
+
     function paint(surface, action) {
+      if (action.tool === 'resize-canvas') {
+        resizeSurface(surface, action.width, action.height);
+        return;
+      }
       if (action.tool === 'lasso-edit') {
         paintLasso(surface, action);
         return;
@@ -449,10 +506,11 @@
       if (action.tool === 'cleanup-mask' || action.tool === 'bucket') {
         surface.save();
         if (action.tool === 'bucket') surface.fillStyle = action.color;
+        const stride = action.stride ?? initialSize.width;
         for (let i = 0; i < action.runs.length; i += 2) {
           const offset = action.runs[i];
-          const x = offset % canvas.width;
-          const y = Math.floor(offset / canvas.width);
+          const x = offset % stride;
+          const y = Math.floor(offset / stride);
           if (action.tool === 'bucket') surface.fillRect(x, y, action.runs[i + 1], 1);
           else surface.clearRect(x, y, action.runs[i + 1], 1);
         }
@@ -589,15 +647,17 @@
       ctx.restore();
     }
 
-    function createLayer(id, name = `レイヤー ${id}`, opacity = 100) {
+    function createLayer(id, size, name = `レイヤー ${id}`, opacity = 100) {
       const image = document.createElement('canvas');
-      image.width = canvas.width;
-      image.height = canvas.height;
-      return { id, name, image, surface: image.getContext('2d'), opacity, visible: true, strokes: [], pickableStrokes: new Set(), markCount: 0, profiles: new Map() };
+      setSurfaceSize(image, size.width, size.height);
+      const startSize = { width: size.width, height: size.height };
+      return { id, name, image, startSize, surface: image.getContext('2d'), opacity, visible: true, strokes: [], pickableStrokes: new Set(), markCount: 0, profiles: new Map() };
     }
 
-    function clearLayer(layer) {
-      layer.surface.clearRect(0, 0, canvas.width, canvas.height);
+    function clearLayer(layer, size = layer.image) {
+      layer.startSize = { width: size.width, height: size.height };
+      setSurfaceSize(layer.image, size.width, size.height);
+      layer.surface.clearRect(0, 0, layer.image.width, layer.image.height);
       layer.strokes = [];
       layer.pickableStrokes.clear();
       layer.markCount = 0;
@@ -607,6 +667,14 @@
     function drawOnLayer(layer, action) {
       paint(layer.surface, action);
       layer.strokes.push(action);
+      if (action.tool === 'resize-canvas') {
+        for (const stroke of layer.pickableStrokes) {
+          const { bounds } = geometryFor(stroke);
+          const radius = stroke.width / 2 + 1;
+          if (bounds.right + radius > action.width || bounds.bottom + radius > action.height) layer.pickableStrokes.delete(stroke);
+        }
+        return;
+      }
       if (action.tool === 'lasso-edit') removeStaleStrokePaths(layer, action);
       if (isLayerEraser(action)) return;
       if (action.points) layer.pickableStrokes.add(action);
@@ -642,7 +710,7 @@
     function routeSplitStrokes(strokes, profiles, drawRough, drawLine) {
       const chosen = new Set(profiles);
       for (const action of strokes) {
-        if (isLayerEraser(action)) {
+        if (isLayerEraser(action) || action.tool === 'resize-canvas') {
           drawRough(action);
           drawLine(action);
         } else if (chosen.has(strokeProfile(action))) {
@@ -655,10 +723,10 @@
 
     function separateLayer(layer, index, { newLayerId, profiles }, targetLayers) {
       const strokes = layer.strokes;
-      const lineArt = createLayer(newLayerId, `線画 ${newLayerId}`, layer.opacity);
+      const lineArt = createLayer(newLayerId, layer.startSize, `線画 ${newLayerId}`, layer.opacity);
       lineArt.visible = layer.visible;
       if (!layer.hasCustomName) layer.name = `ラフ ${layer.id}`;
-      clearLayer(layer);
+      clearLayer(layer, layer.startSize);
       routeSplitStrokes(strokes, profiles,
         (action) => drawOnLayer(layer, action), (action) => drawOnLayer(lineArt, action));
       targetLayers.splice(index + 1, 0, lineArt);
@@ -666,19 +734,27 @@
 
     function applyAction(action, indexInHistory, targetLayers = layers) {
       const { tool, layerId = 1 } = action;
+      if (tool === 'resize-canvas') {
+        for (const layer of targetLayers) drawOnLayer(layer, action);
+        return;
+      }
+      const targetSize = targetLayers[0].image;
       if (tool === 'add-layer') {
-        targetLayers.push(createLayer(layerId));
+        targetLayers.push(createLayer(layerId, targetSize));
         return;
       }
       if (tool === 'paste-layer') {
-        const { name, opacity, visible, strokes } = action.snapshot;
-        const pasted = createLayer(layerId, name, opacity);
+        const { name, opacity, visible, strokes, startSize = initialSize } = action.snapshot;
+        const pasted = createLayer(layerId, startSize, name, opacity);
         pasted.visible = visible;
         pasted.hasCustomName = true;
         strokes.forEach((stroke, index) => {
           strokeIndices.set(stroke, `${indexInHistory}:${index}`);
           drawOnLayer(pasted, stroke);
         });
+        if (pasted.image.width !== targetSize.width || pasted.image.height !== targetSize.height) {
+          drawOnLayer(pasted, { tool: 'resize-canvas', width: targetSize.width, height: targetSize.height });
+        }
         const after = targetLayers.findIndex((layer) => layer.id === action.afterLayerId);
         targetLayers.splice(after < 0 ? targetLayers.length : after + 1, 0, pasted);
         return;
@@ -702,7 +778,7 @@
       } else if (tool === 'stroke-erase') {
         const removed = new Set(action.indices);
         const remaining = layer.strokes.filter((stroke) => !removed.has(strokeIndices.get(stroke)));
-        clearLayer(layer);
+        clearLayer(layer, layer.startSize);
         for (const stroke of remaining) drawOnLayer(layer, stroke);
       } else {
         strokeIndices.set(action, indexInHistory);
@@ -726,7 +802,8 @@
         } else if (includePreview && drawing?.action?.layerId === layer.id) {
           if (drawing.hits) {
             if (drawing.hits.size) {
-              draftCtx.clearRect(0, 0, canvas.width, canvas.height);
+              setSurfaceSize(draft, layer.startSize.width, layer.startSize.height);
+              draftCtx.clearRect(0, 0, draft.width, draft.height);
               for (const stroke of layer.strokes) {
                 if (!drawing.hits.has(strokeIndices.get(stroke))) paint(draftCtx, stroke);
               }
@@ -864,7 +941,7 @@
     }
 
     function layersAt(step) {
-      const result = [createLayer(1)];
+      const result = [createLayer(1, initialSize)];
       for (let i = 0; i < step; i++) applyAction(actions[i], i, result);
       return result;
     }
@@ -874,9 +951,19 @@
       lassoSelection = null;
       updateSelection();
       layers = layersAt(position);
+      syncCanvasSize();
       updateLayers();
       showDraft();
       updateHistory();
+    }
+
+    function syncCanvasSize() {
+      const { width, height } = layers[0].image;
+      for (const image of [canvas, draft, selectionOverlay.canvas, cleanupPreview.canvas, cleanupHighlight.canvas]) {
+        setSurfaceSize(image, width, height);
+      }
+      get('paper').style.setProperty('--canvas-ratio', width / height);
+      get('canvas-dimensions').textContent = `${width} × ${height} px`;
     }
 
     function updateHistory() {
@@ -922,6 +1009,7 @@
       actions.splice(position, actions.length - position, action);
       position++;
       applyAction(action, position - 1);
+      if (action.tool === 'resize-canvas') syncCanvasSize();
       if (['add-layer', 'delete-layer', 'opacity', 'paste-layer', 'split-layer'].includes(action.tool)) updateLayers();
       showDraft();
       updateHistory();
@@ -987,6 +1075,7 @@
 
       centerView();
       bucketGap.checked = false;
+      filename.value = filename.defaultValue;
       Object.assign(brushOpacities, defaultBrushOpacities);
       color.value = color.defaultValue;
       width.value = width.defaultValue;
@@ -1008,6 +1097,7 @@
       'split-layer': 'ラフと線画に分割', 'stroke-erase': '線・点を削除',
       'cleanup-mask': '不要線の候補を削除',
       opacity: '不透明度を変更', visibility: '表示を切り替え', clear: 'レイヤーを消去',
+      'resize-canvas': 'キャンバスサイズを変更',
     };
 
     function updateHistoryPreview() {
@@ -1020,8 +1110,11 @@
       get('history-caption').value = `${step} / ${actions.length} · ${name}${step === position ? '（現在）' : ''}`;
       historyPrev.disabled = step === 0;
       historyNext.disabled = step === actions.length;
-      historyPreview.clearRect(0, 0, canvas.width, canvas.height);
-      composite(historyPreview, false, step === position ? layers : layersAt(step));
+      const source = step === position ? layers : layersAt(step);
+      const { width, height } = source[0].image;
+      setSurfaceSize(historyPreview.canvas, width, height);
+      historyPreview.clearRect(0, 0, width, height);
+      composite(historyPreview, false, source);
     }
 
     function scheduleHistoryPreview() {
@@ -1064,9 +1157,9 @@
     });
     get('copy-layer').addEventListener('click', () => {
       if (drawing) return;
-      const { name, opacity, visible, strokes } = selectedLayer();
+      const { name, opacity, visible, strokes, startSize } = selectedLayer();
       // Strokes themselves are immutable after a gesture, but the layer list of strokes can change.
-      layerClipboard = { name, opacity, visible, strokes: strokes.slice() };
+      layerClipboard = { name, opacity, visible, startSize, strokes: strokes.slice() };
       pasteLayer.disabled = false;
       pasteLayer.title = `「${name}」をペースト`;
       status.textContent = `「${name}」をコピーしました`;
@@ -1115,8 +1208,10 @@
     function paintLasso(surface, action) {
       const path = polygonPath(action.points);
       const matrix = storedLassoMatrix(action);
+      const { width, height } = surface.canvas;
       if (matrix) {
-        scratchCtx.clearRect(0, 0, canvas.width, canvas.height);
+        setSurfaceSize(scratch, width, height);
+        scratchCtx.clearRect(0, 0, width, height);
         scratchCtx.save();
         scratchCtx.clip(path, 'evenodd');
         scratchCtx.drawImage(surface.canvas, 0, 0);
@@ -1124,7 +1219,7 @@
       }
       surface.save();
       surface.clip(path, 'evenodd');
-      surface.clearRect(0, 0, canvas.width, canvas.height);
+      surface.clearRect(0, 0, width, height);
       surface.restore();
       if (matrix) {
         surface.save();
@@ -1329,6 +1424,7 @@
       const x = Math.floor(point.x);
       const y = Math.floor(point.y);
       if (x < 0 || y < 0 || x >= w || y >= h) return;
+      setSurfaceSize(scratch, w, h);
       scratchCtx.clearRect(0, 0, w, h);
       composite(scratchCtx);
       const pixels = scratchCtx.getImageData(0, 0, w, h).data;
@@ -1338,7 +1434,7 @@
         return;
       }
       rememberColor(color.value);
-      commit({ tool: 'bucket', layerId: selectedLayerId, color: color.value, runs });
+      commit({ tool: 'bucket', layerId: selectedLayerId, color: color.value, runs, stride: w });
     }
 
     function pointFrom(event, bounds) {
@@ -1577,6 +1673,7 @@
       cleanupSize.disabled = ai;
       get('cleanup-faint-value').value = `${faint}%`;
       get('cleanup-short-value').value = `${short}%`;
+      setSurfaceSize(cleanupPreview.canvas, canvas.width, canvas.height);
       cleanupPreview.clearRect(0, 0, canvas.width, canvas.height);
       cleanupHighlight.clearRect(0, 0, canvas.width, canvas.height);
       cleanupHighlight.canvas.classList.toggle('blink', cleanupBlink.checked);
@@ -1606,9 +1703,10 @@
           if (!after) highlightBounds(component);
         }
         cleanupPreview.drawImage(layer.image, 0, 0);
-        if (after) paint(cleanupPreview, { tool: 'cleanup-mask', runs: cleanupMask });
+        if (after) paint(cleanupPreview, { tool: 'cleanup-mask', runs: cleanupMask, stride: canvas.width });
         if (count) detail = `（薄い ${faintCount} / 短い ${shortCount}、重複あり）`;
       } else {
+        if (after) setSurfaceSize(cleanupPreview.canvas, layer.startSize.width, layer.startSize.height);
         for (const stroke of layer.strokes) {
           if (valid && layer.pickableStrokes.has(stroke)) {
             const { bounds } = geometryFor(stroke);
@@ -1653,7 +1751,7 @@
       event.preventDefault();
       if (!cleanupIndices.length && !cleanupMask.length) return;
       cleanupDialog.close();
-      if (cleanupMode.value === 'ai') commit({ tool: 'cleanup-mask', layerId: selectedLayerId, runs: cleanupMask });
+      if (cleanupMode.value === 'ai') commit({ tool: 'cleanup-mask', layerId: selectedLayerId, runs: cleanupMask, stride: canvas.width });
       else commit({ tool: 'stroke-erase', layerId: selectedLayerId, indices: cleanupIndices });
     });
     addLayer.addEventListener('click', () => {
@@ -1700,6 +1798,7 @@
         ? '同じ描画設定の線だけがあるため、この条件では分割できません。'
         : `ラフ ${roughCount} 件　／　線画 ${lineCount} 件`;
       for (const preview of [roughPreview, linePreview]) {
+        setSurfaceSize(preview.canvas, layer.startSize.width, layer.startSize.height);
         preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
         preview.canvas.style.opacity = layer.opacity / 100;
       }
@@ -1744,7 +1843,7 @@
       layerList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
     });
     document.addEventListener('keydown', (event) => {
-      if (splitDialog.open || cleanupDialog.open || historyDialog.open || resetDialog.open || event.altKey) return;
+      if (splitDialog.open || cleanupDialog.open || historyDialog.open || resetDialog.open || sizeDialog.open || downloadDialog.open || event.altKey) return;
       if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target instanceof HTMLSelectElement) return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
@@ -1764,7 +1863,36 @@
         h: 'pan', j: 'ground', g: 'bucket', q: 'lasso' }[key];
       if (nextTool) selectTool(nextTool);
     });
+    get('open-size').addEventListener('click', () => {
+      if (drawing) return;
+      canvasWidth.value = canvas.width;
+      canvasHeight.value = canvas.height;
+      sizeDialog.showModal();
+      canvasWidth.select();
+    });
+    get('cancel-size').addEventListener('click', () => sizeDialog.close());
+    get('size-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!event.currentTarget.reportValidity()) return;
+      const width = canvasWidth.valueAsNumber;
+      const height = canvasHeight.valueAsNumber;
+      sizeDialog.close();
+      if (width === canvas.width && height === canvas.height) return;
+      commit({ tool: 'resize-canvas', width, height });
+    });
+
     get('download').addEventListener('click', () => {
+      if (drawing) return;
+      downloadDialog.showModal();
+      filename.select();
+    });
+    get('cancel-download').addEventListener('click', () => downloadDialog.close());
+    get('download-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      let base = filename.value.trim().replace(/\.png$/i, '').replace(/[\u0000-\u001f<>:"/\\|?*]/g, '_').replace(/[. ]+$/, '');
+      if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(base)) base = '_' + base;
+      const downloadName = (base || 'yohaku') + '.png';
+      downloadDialog.close();
       const output = document.createElement('canvas');
       output.width = canvas.width;
       output.height = canvas.height;
@@ -1777,7 +1905,7 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'yohaku.png';
+        link.download = downloadName;
         document.body.append(link);
         link.click();
         link.remove();
