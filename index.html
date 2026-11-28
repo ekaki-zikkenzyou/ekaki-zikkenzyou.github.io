@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="ブラウザーで描いて、PNGで持ち帰れるお絵描きアトリエ。">
+  <title>絵描き実験場</title>
+  <style>
+    :root{color-scheme:light;--pine:#18372d;--ink:#202923;--muted:#53635a;--line:#d8e0da;--paper:#fff;--panel:#f8faf8;--accent:#d0eb9d;--ui:system-ui,"Yu Gothic UI",sans-serif}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;font-family:var(--ui);color:var(--ink);background:#e5ebe5}
+    button,input{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default;opacity:.35}button:focus-visible,input:focus-visible{outline:2px solid #47752d;outline-offset:3px}
+    .svg-bank{display:none}.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+    .app{display:grid;grid-template-rows:68px minmax(0,1fr) 37px;min-height:100dvh}
+    .header{background:var(--pine);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:16px}
+    .brand,.header-actions,.brand-text,.status,.setting-title,.download{display:flex;align-items:center}.brand{gap:11px}.brand-mark{width:37px;height:37px;background:var(--accent);color:var(--pine);border-radius:10px;display:grid;place-items:center}.brand-mark .icon{width:22px;height:22px}.brand-text{gap:10px}.brand strong{font-size:22px;line-height:1;letter-spacing:.12em;white-space:nowrap}.brand small{color:#c3d3c9;font-size:12px;letter-spacing:.13em}
+    .header-actions{gap:8px}.header button{border:1px solid #496257;background:transparent;border-radius:8px;height:36px;display:grid;place-items:center;padding:0 9px}.header button:not(:disabled):hover{background:#315245}.header .download{display:flex;gap:7px;background:var(--accent);color:#203624;border-color:transparent;padding:0 12px;font-size:14px;font-weight:700;margin-left:5px;white-space:nowrap}.header .download:hover{background:#e1f5bb!important}
+    .editor{min-width:0;display:grid;grid-template-columns:83px minmax(0,1fr) 238px}
+    .toolbar{background:var(--panel);border-right:1px solid var(--line);padding:21px 10px;display:flex;flex-direction:column;gap:7px}
+    .tool{display:grid;justify-items:center;align-content:center;gap:4px;min-height:53px;padding:5px 2px;border-radius:8px;border:1px solid transparent;background:transparent;font-size:12px;white-space:nowrap}.tool .icon{width:21px;height:21px}.tool:hover{background:#edf2ed}.tool[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;color:#264f32;font-weight:700}.tool-divider{border:0;border-top:1px solid var(--line);width:32px;margin:3px auto}
+    .workspace{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:11px;min-width:0;min-height:0;padding:24px clamp(18px,3.5vw,56px);background-color:#e8ede8;background-image:radial-gradient(#a6b5a9 0.85px,transparent 0.85px);background-size:16px 16px}
+    .paper{width:min(100%, calc((100dvh - 195px) * 4 / 3), 1100px);min-width:0;margin:0}.paper figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 9px;color:#41574a;font-size:12px;letter-spacing:.035em;font-weight:650}.paper figcaption span:last-child{font-variant-numeric:tabular-nums}
+    canvas{width:100%;height:auto;display:block;background:white;border-radius:3px;box-shadow:0 1px 2px #233b3024,0 9px 28px #233b3022;cursor:crosshair;touch-action:none;user-select:none}
+    .settings{background:var(--panel);border-left:1px solid var(--line);padding:26px 21px;display:flex;flex-direction:column;gap:22px}.settings h2{font-size:15px;margin:0;font-weight:740}.setting-title{justify-content:space-between;gap:9px;margin-bottom:12px}.setting-title output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}.setting{border-bottom:1px solid var(--line);padding-bottom:22px}.setting:last-child{border:0;padding:0}.color-field{position:relative;display:flex;align-items:center;gap:10px;height:44px;background:white;border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}.color-field input{width:32px;height:30px;padding:0;border:0;background:none;cursor:pointer}.color-field input::-webkit-color-swatch-wrapper{padding:0}.color-field input::-webkit-color-swatch{border:1px solid #0002;border-radius:5px}.color-field input::-moz-color-swatch{border:1px solid #0002;border-radius:5px}
+    .palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}.swatch{width:100%;aspect-ratio:1;border:1px solid #22392b28;border-radius:6px;padding:0;background:var(--swatch)}.swatch[aria-pressed="true"]{outline:2px solid #47704d;outline-offset:2px}.swatch:hover{transform:translateY(-1px)}
+    .range{margin:0;width:100%;height:20px;accent-color:#496c4c;cursor:pointer}.brush-preview{height:68px;background:#edf2ec;border:1px solid #e0e7e0;border-radius:8px;display:grid;place-items:center;margin-top:10px}.brush-preview span{display:block;border-radius:100%;background:var(--brush,#212925);width:var(--size,7px);height:var(--size,7px);opacity:var(--alpha,1)}
+    .clear{display:flex;align-items:center;gap:8px;background:transparent;padding:8px 9px;border:1px solid var(--line);border-radius:8px;width:100%;justify-content:center;font-size:13px}.clear:hover{background:#eaf0ea}.clear .icon{width:16px;height:16px}
+    .layers{min-width:0}.layer-actions{display:flex;gap:5px}.layer-action{display:grid;place-items:center;width:32px;height:32px;padding:0;background:#fff;border:1px solid var(--line);border-radius:7px}.layer-action:not(:disabled):hover{background:#eaf0ea}.layer-action .icon{width:17px;height:17px}
+    .layer-list{display:grid;gap:4px;max-height:195px;overflow:auto;padding:3px;margin:-3px -3px 12px}.layer-entry{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:4px}.layer-visibility{display:grid;place-items:center;min-height:35px;cursor:pointer}.layer-visibility input{width:16px;height:16px;margin:0;accent-color:#47704d;cursor:pointer}.layer-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:35px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}.layer-row:hover{background:#edf2ed}.layer-row[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;font-weight:700}.layer-entry[data-visible="false"] .layer-row span{color:var(--muted)}.layer-row span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}.opacity-label{font-size:13px;font-weight:650}
+    .brush-opacity-title{margin:9px 0 3px}.brush-preview{height:50px}.layer-split{margin-top:9px;background:white;font-weight:650}
+    .split-dialog{width:min(710px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:clamp(12px,3vw,22px);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 52px #18372d33}.split-dialog::backdrop{background:#142b2280}.split-dialog h2{margin:0;font-size:20px}.split-dialog p{margin:8px 0 14px;font-size:14px;line-height:1.55;color:var(--muted)}
+    .split-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.split-preview figure{min-width:0;margin:0}.split-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.split-preview-paper{display:grid;place-items:center;overflow:hidden;background:white;border:1px solid var(--line);border-radius:7px}.split-preview canvas{width:min(100%,calc(30dvh * 4 / 3));background:transparent;border-radius:0;box-shadow:none;cursor:default;touch-action:auto}
+    .split-profiles{display:grid;gap:5px;max-height:min(33dvh,260px);overflow:auto;padding:4px;margin:0 -4px}.split-profile{display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 8px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px;cursor:pointer}.split-profile input{flex:none;margin:0;accent-color:#47704d}.profile-color{width:17px;height:17px;flex:none;border:1px solid #0002;border-radius:5px}.profile-count{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--muted)}
+    .split-actions{display:flex;justify-content:flex-end;gap:8px}.split-actions button{min-height:38px;padding:5px 12px;border:1px solid var(--line);border-radius:7px;background:#fff;font-weight:650}.split-actions .split-confirm{background:#e3efda;border-color:#cbdcc0}
+    footer{display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:12px}.status{gap:7px}.status-mark{width:7px;height:7px;border-radius:50%;background:#668d57;flex:none}.shortcuts{white-space:nowrap}kbd{font:inherit;color:#31483a;background:#e9eee9;border-radius:3px;padding:1px 4px;margin:0 2px}
+    @media(max-width:850px){.editor{grid-template-columns:68px minmax(0,1fr) 190px}.settings{padding:22px 13px}.toolbar{padding-inline:6px}.workspace{padding-inline:20px}.palette{gap:5px}}
+    @media(max-width:650px){.app{grid-template-rows:57px 1fr auto}.header{padding:0 12px;gap:8px}.brand-text small{display:none}.brand strong{font-size:18px}.brand-mark{width:33px;height:33px}.header-actions{gap:5px}.header button{height:34px;padding-inline:7px}.header .download{margin-left:1px;padding-inline:8px;font-size:13px}.editor{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(270px,1fr) auto}.toolbar{flex-direction:row;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line);padding:5px 6px;gap:3px}.tool{flex:1;min-height:46px;font-size:11px}.tool-divider{height:25px;width:0;border-top:0;border-left:1px solid var(--line);margin:auto 0}.workspace{padding:20px 12px}.paper{width:min(100%,520px)}.settings{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px;border-left:0;border-top:1px solid var(--line);padding:13px 12px}.setting{padding:0;border:0}.setting:last-child{grid-column:1/-1}.setting-title{margin-bottom:5px}.brush-preview{display:none}.palette{margin-top:8px}.color-field{height:38px}.color-field input{height:25px}footer{min-height:34px;padding:6px 12px}.shortcuts{display:none}}
+    @media(max-width:650px){.layers{grid-column:1/-1}.layer-list{max-height:155px}}
+  </style>
+</head>
+<body>
+  <svg class="svg-bank" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-brand" viewBox="0 0 24 24"><path d="M3 17c3 0 4-9 8-9s3 9 7 9c1 0 2-1 3-3M3 12c3 0 4-7 8-7s4 7 7 7c1 0 2-1 3-2"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l5.5-1.5L20 8a2.1 2.1 0 0 0 0-3L19 4a2.1 2.1 0 0 0-3 0L5.5 14.5 4 20Z"/></symbol>
+    <symbol id="i-marker" viewBox="0 0 24 24"><path d="m9 16-4-4 9-9 5 5-9 9H6l-3 3v-4l2-2m7-9 5 5M13 20h7"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m4 13 8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-7 7H9l-5-4a2 2 0 0 1 0-3Zm4-4 8 8m-3 3h8"/></symbol>
+    <symbol id="i-line" viewBox="0 0 24 24"><path d="M5 19 19 5"/></symbol>
+    <symbol id="i-rect" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1.5"/></symbol>
+    <symbol id="i-ellipse" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="m8 7-4 4 4 4m-4-4h10a5 5 0 0 1 0 10"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="m16 7 4 4-4 4m4-4H10a5 5 0 0 0 0 10"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+    <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </svg>
+  <div class="app">
+    <header class="header">
+      <div class="brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-brand"/></svg></span><span class="brand-text"><strong>絵描き実験場</strong></span></div>
+      <div class="header-actions">
+        <button id="undo" type="button" title="取り消す (Ctrl / ⌘ + Z)" aria-label="取り消す" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+        <button id="redo" type="button" title="やり直す (Ctrl / ⌘ + Shift + Z)" aria-label="やり直す" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
+        <button id="download" class="download" type="button"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg>PNG保存</button>
+      </div>
+    </header>
+    <main class="editor">
+      <nav class="toolbar" aria-label="描画ツール">
+        <button class="tool" type="button" data-tool="pen" aria-pressed="true" title="ペン (B)"><svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg>ペン</button>
+        <button class="tool" type="button" data-tool="marker" aria-pressed="false" title="マーカー (M)"><svg class="icon" aria-hidden="true"><use href="#i-marker"/></svg>マーカー</button>
+        <button class="tool" type="button" data-tool="eraser" aria-pressed="false" title="消しゴム (E)"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg>消しゴム</button>
+        <hr class="tool-divider">
+        <button class="tool" type="button" data-tool="line" aria-pressed="false" title="直線 (L)"><svg class="icon" aria-hidden="true"><use href="#i-line"/></svg>直線</button>
+        <button class="tool" type="button" data-tool="rect" aria-pressed="false" title="四角 (R)"><svg class="icon" aria-hidden="true"><use href="#i-rect"/></svg>四角</button>
+        <button class="tool" type="button" data-tool="ellipse" aria-pressed="false" title="円・楕円 (O)"><svg class="icon" aria-hidden="true"><use href="#i-ellipse"/></svg>円・楕円</button>
+      </nav>
+      <section class="workspace" aria-label="作業スペース">
+        <figure class="paper">
+          <figcaption><span>キャンバス</span><span>1200 × 900 px</span></figcaption>
+          <canvas id="canvas" width="1200" height="900" aria-label="描画キャンバス">このブラウザーではキャンバスを表示できません。</canvas>
+        </figure>
+      </section>
+      <aside class="settings" aria-label="描画設定">
+        <section class="setting">
+          <div class="setting-title"><h2>描画色</h2></div>
+          <label class="color-field"><input id="color" type="color" value="#212925" aria-label="描画色を選ぶ"><output id="color-value" for="color">#212925</output></label>
+          <div id="palette" class="palette" role="group" aria-label="カラーパレット"></div>
+        </section>
+        <section class="setting">
+          <div class="setting-title"><h2><label for="width">線の太さ</label></h2><output id="width-value" for="width">7 px</output></div>
+          <input class="range" id="width" type="range" min="1" max="48" value="7">
+          <div id="brush-opacity-controls">
+            <div class="setting-title brush-opacity-title"><label class="opacity-label" id="brush-opacity-label" for="brush-opacity">ペンの不透明度</label><output id="brush-opacity-value" for="brush-opacity">100%</output></div>
+            <input class="range" id="brush-opacity" type="range" min="0" max="100" step="1" value="100">
+          </div>
+          <div class="brush-preview" id="brush-preview" aria-hidden="true"><span></span></div>
+        </section>
+        <section class="setting layers" aria-labelledby="layers-title">
+          <div class="setting-title">
+            <h2 id="layers-title">レイヤー</h2>
+            <div class="layer-actions">
+              <button class="layer-action" id="add-layer" type="button" title="レイヤーを追加" aria-label="レイヤーを追加"><svg class="icon" aria-hidden="true"><use href="#i-add"/></svg></button>
+              <button class="layer-action" id="delete-layer" type="button" title="選択中のレイヤーを削除" aria-label="選択中のレイヤーを削除" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+            </div>
+          </div>
+          <div class="layer-list" id="layer-list" role="group" aria-label="レイヤー一覧（上にあるものが手前）"></div>
+          <div class="setting-title"><label class="opacity-label" for="opacity">レイヤーの不透明度</label><output id="opacity-value" for="opacity">100%</output></div>
+          <input class="range" id="opacity" type="range" min="0" max="100" step="1" value="100">
+          <button class="clear layer-split" id="split-layer" type="button" aria-haspopup="dialog" disabled>ラフと線画に分割</button>
+        </section>
+        <section class="setting"><button class="clear" id="clear" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>選択中のレイヤーを消去</button></section>
+      </aside>
+    </main>
+    <footer><span class="status" role="status"><span class="status-mark" aria-hidden="true"></span><span id="status">このブラウザーに自動保存</span></span><span class="shortcuts"><kbd>B</kbd> ペン　<kbd>E</kbd> 消しゴム　<kbd>Ctrl / ⌘ Z</kbd> 取り消す</span></footer>
+  </div>
+  <dialog class="split-dialog" id="split-dialog" aria-labelledby="split-title" aria-describedby="split-help">
+    <h2 id="split-title">ラフと線画に分割</h2>
+    <p id="split-help">線画レイヤーに移す線を選んでください。選ばなかった線や図形はラフに残ります。分割後は線画が手前に重なります。</p>
+    <div class="split-preview" role="group" aria-label="分割プレビュー">
+      <figure><figcaption>ラフに残る線</figcaption><div class="split-preview-paper"><canvas id="rough-preview" width="1200" height="900" aria-label="ラフのプレビュー"></canvas></div></figure>
+      <figure><figcaption>線画に移る線</figcaption><div class="split-preview-paper"><canvas id="line-preview" width="1200" height="900" aria-label="線画のプレビュー"></canvas></div></figure>
+    </div>
+    <div class="split-profiles" id="split-profiles" role="group" aria-label="描画設定別の候補"></div>
+    <p id="split-summary" aria-live="polite"></p>
+    <div class="split-actions">
+      <form method="dialog"><button type="submit" autofocus>キャンセル</button></form>
+      <button class="split-confirm" id="confirm-split" type="button" disabled>選んだ線を分割</button>
+    </div>
+  </dialog>
+  <script>
+    const get = (id) => document.getElementById(id);
+    const canvas = get('canvas');
+    const ctx = canvas.getContext('2d');
+    const draft = document.createElement('canvas');
+    draft.width = canvas.width;
+    draft.height = canvas.height;
+    const draftCtx = draft.getContext('2d');
+    const color = get('color');
+    const width = get('width');
+    const undo = get('undo');
+    const redo = get('redo');
+    const clear = get('clear');
+    const layerList = get('layer-list');
+    const addLayer = get('add-layer');
+    const deleteLayer = get('delete-layer');
+    const opacity = get('opacity');
+    const brushOpacity = get('brush-opacity');
+    const splitLayer = get('split-layer');
+    const splitDialog = get('split-dialog');
+    const splitProfiles = get('split-profiles');
+    const confirmSplit = get('confirm-split');
+    const roughPreview = get('rough-preview').getContext('2d');
+    const linePreview = get('line-preview').getContext('2d');
+    const status = get('status');
+    const toolButtons = Array.from(document.querySelectorAll('[data-tool]'));
+    const storageKey = 'yohaku.canvas.v2';
+    const brushNames = { pen: 'ペン', marker: 'マーカー', eraser: '消しゴム' };
+    const brushOpacities = { pen: 100, marker: 35, eraser: 100 };
+    const palette = [
+      ['黒', '#212925'], ['グレー', '#66746D'], ['赤', '#C84547'], ['オレンジ', '#E7793D'], ['黄色', '#E7B93D'], ['黄緑', '#95B84F'],
+      ['緑', '#357B56'], ['水色', '#42A8AD'], ['青', '#3E6DB4'], ['紫', '#7758A2'], ['ピンク', '#D87499'], ['白', '#FFFFFF'],
+    ];
+    const swatches = palette.map(([name, hex]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'swatch';
+      button.title = name;
+      button.setAttribute('aria-label', name);
+      button.style.setProperty('--swatch', hex);
+      button.addEventListener('click', () => { color.value = hex; updateSettings(); });
+      get('palette').append(button);
+      return button;
+    });
+    let tool = 'pen';
+    let actions = [];
+    let position = 0;
+    let drawing = null;
+    let layers = [];
+    let selectedLayerId = 1;
+    let nextLayerId = 2;
+    let opacityPreview = null;
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (Array.isArray(saved?.actions)) {
+        actions = saved.actions;
+        selectedLayerId = saved.selectedLayerId ?? 1;
+        for (const brush of Object.keys(brushOpacities)) {
+          const value = saved.brushOpacities?.[brush];
+          if (Number.isInteger(value) && value >= 0 && value <= 100) brushOpacities[brush] = value;
+        }
+      } else {
+        const previous = JSON.parse(localStorage.getItem('yohaku.canvas.v1'));
+        if (Array.isArray(previous)) actions = previous;
+      }
+      position = actions.length;
+      for (const action of actions) {
+        if (action.tool === 'add-layer') nextLayerId = Math.max(nextLayerId, action.layerId + 1);
+        if (action.tool === 'split-layer') nextLayerId = Math.max(nextLayerId, action.newLayerId + 1);
+      }
+    } catch {
+      status.textContent = '下書きを読み込めませんでした';
+    }
+
+    function updateSettings() {
+      get('color-value').value = color.value.toUpperCase();
+      get('width-value').value = `${width.value} px`;
+      const alpha = brushOpacities[tool] ?? 100;
+      get('brush-opacity-controls').hidden = !Object.hasOwn(brushOpacities, tool);
+      get('brush-opacity-label').textContent = `${brushNames[tool] ?? ''}の不透明度`;
+      brushOpacity.value = alpha;
+      get('brush-opacity-value').value = `${alpha}%`;
+      const preview = get('brush-preview').style;
+      preview.setProperty('--brush', tool === 'eraser' ? '#ffffff' : color.value);
+      preview.setProperty('--alpha', alpha / 100);
+      preview.setProperty('--size', `${width.value}px`);
+      swatches.forEach((button, index) => {
+        button.setAttribute('aria-pressed', palette[index][1] === color.value.toUpperCase());
+      });
+    }
+
+    function selectTool(nextTool) {
+      tool = nextTool;
+      toolButtons.forEach((button) => button.setAttribute('aria-pressed', button.dataset.tool === tool));
+      updateSettings();
+    }
+
+    function strokeOpacity(action) {
+      return action.brushOpacity ?? (action.tool === 'marker' ? 35 : 100);
+    }
+
+    function strokeProfile(action) {
+      if (action.tool !== 'pen' && action.tool !== 'marker') return null;
+      return JSON.stringify([action.tool, action.color.toUpperCase(), action.width, strokeOpacity(action)]);
+    }
+
+    function paint(surface, action) {
+      const { tool, points, width, color } = action;
+      const start = points[0];
+      const end = points.at(-1);
+      surface.save();
+      surface.lineCap = 'round';
+      surface.lineJoin = 'round';
+      surface.lineWidth = width;
+      surface.strokeStyle = color;
+      surface.fillStyle = color;
+      surface.globalAlpha = strokeOpacity(action) / 100;
+      if (tool === 'eraser') surface.globalCompositeOperation = 'destination-out';
+      surface.beginPath();
+      if (tool === 'rect' && start.x !== end.x && start.y !== end.y) {
+        surface.rect(start.x, start.y, end.x - start.x, end.y - start.y);
+        surface.stroke();
+      } else if (tool === 'ellipse' && start.x !== end.x && start.y !== end.y) {
+        surface.ellipse((start.x + end.x) / 2, (start.y + end.y) / 2,
+          Math.abs(end.x - start.x) / 2, Math.abs(end.y - start.y) / 2, 0, 0, Math.PI * 2);
+        surface.stroke();
+      } else if (points.length === 1) {
+        surface.arc(start.x, start.y, width / 2, 0, Math.PI * 2);
+        surface.fill();
+      } else {
+        surface.moveTo(start.x, start.y);
+        points.slice(1).forEach((point) => surface.lineTo(point.x, point.y));
+        surface.stroke();
+      }
+      surface.restore();
+    }
+
+    function createLayer(id, name = `レイヤー ${id}`, opacity = 100) {
+      const image = document.createElement('canvas');
+      image.width = canvas.width;
+      image.height = canvas.height;
+      return { id, name, image, surface: image.getContext('2d'), opacity, visible: true, strokes: [], markCount: 0, profiles: new Map() };
+    }
+
+    function clearLayer(layer) {
+      layer.surface.clearRect(0, 0, canvas.width, canvas.height);
+      layer.strokes = [];
+      layer.markCount = 0;
+      layer.profiles.clear();
+    }
+
+    function drawOnLayer(layer, action) {
+      paint(layer.surface, action);
+      layer.strokes.push(action);
+      if (action.tool === 'eraser') return;
+      layer.markCount++;
+      const profile = strokeProfile(action);
+      if (profile) layer.profiles.set(profile, (layer.profiles.get(profile) ?? 0) + 1);
+    }
+
+    function routeSplitStrokes(strokes, profiles, drawRough, drawLine) {
+      const chosen = new Set(profiles);
+      for (const action of strokes) {
+        if (action.tool === 'eraser') {
+          drawRough(action);
+          drawLine(action);
+        } else if (chosen.has(strokeProfile(action))) {
+          drawLine(action);
+        } else {
+          drawRough(action);
+        }
+      }
+    }
+
+    function separateLayer(layer, index, { newLayerId, profiles }) {
+      const strokes = layer.strokes;
+      const lineArt = createLayer(newLayerId, `線画 ${newLayerId}`, layer.opacity);
+      lineArt.visible = layer.visible;
+      layer.name = `ラフ ${layer.id}`;
+      clearLayer(layer);
+      routeSplitStrokes(strokes, profiles,
+        (action) => drawOnLayer(layer, action), (action) => drawOnLayer(lineArt, action));
+      layers.splice(index + 1, 0, lineArt);
+    }
+
+    function applyAction(action) {
+      const { tool, layerId = 1 } = action;
+      if (tool === 'add-layer') {
+        layers.push(createLayer(layerId));
+        return;
+      }
+      const index = layers.findIndex((layer) => layer.id === layerId);
+      if (index < 0) return;
+      const layer = layers[index];
+      if (tool === 'delete-layer') {
+        layers.splice(index, 1);
+      } else if (tool === 'opacity') {
+        layer.opacity = action.opacity;
+      } else if (tool === 'visibility') {
+        layer.visible = action.visible;
+      } else if (tool === 'clear') {
+        clearLayer(layer);
+      } else if (tool === 'split-layer') {
+        separateLayer(layer, index, action);
+      } else {
+        drawOnLayer(layer, action);
+      }
+    }
+
+    function composite(surface, includePreview = false) {
+      surface.save();
+      for (const layer of layers) {
+        if (!layer.visible) continue;
+        const alpha = includePreview && opacityPreview?.layerId === layer.id
+          ? opacityPreview.opacity : layer.opacity;
+        if (alpha === 0) continue;
+        let image = layer.image;
+        if (includePreview && drawing?.action.layerId === layer.id) {
+          draftCtx.clearRect(0, 0, canvas.width, canvas.height);
+          draftCtx.drawImage(image, 0, 0);
+          paint(draftCtx, drawing.action);
+          image = draft;
+        }
+        surface.globalAlpha = alpha / 100;
+        surface.drawImage(image, 0, 0);
+      }
+      surface.restore();
+    }
+
+    function showDraft() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      composite(ctx, true);
+    }
+
+    function selectedLayer() {
+      return layers.find((layer) => layer.id === selectedLayerId) ?? layers.at(-1);
+    }
+
+    function updateLayers() {
+      const active = selectedLayer();
+      selectedLayerId = active.id;
+      const focused = layerList.contains(document.activeElement) ? document.activeElement : null;
+      const rows = layers.slice().reverse().map((layer) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'layer-row';
+        button.dataset.layerId = layer.id;
+        button.setAttribute('aria-pressed', layer.id === selectedLayerId);
+        const label = document.createElement('span');
+        label.textContent = layer.name;
+        const value = document.createElement('span');
+        value.textContent = `${layer.opacity}%`;
+        button.append(label, value);
+        button.addEventListener('click', () => {
+          if (drawing || selectedLayerId === layer.id) return;
+          selectedLayerId = layer.id;
+          opacityPreview = null;
+          updateLayers();
+          showDraft();
+          updateHistory();
+          saveDraft();
+        });
+        const visibility = document.createElement('input');
+        visibility.type = 'checkbox';
+        visibility.checked = layer.visible;
+        visibility.dataset.layerId = layer.id;
+        visibility.setAttribute('aria-label', `${layer.name}を表示`);
+        const entry = document.createElement('div');
+        entry.className = 'layer-entry';
+        entry.dataset.visible = layer.visible;
+        const control = document.createElement('label');
+        control.className = 'layer-visibility';
+        control.title = `${layer.name}の表示を切り替え`;
+        control.append(visibility);
+        entry.append(control, button);
+        visibility.addEventListener('change', () => {
+          if (drawing) {
+            visibility.checked = layer.visible;
+            return;
+          }
+          commit({ tool: 'visibility', layerId: layer.id, visible: visibility.checked });
+          entry.dataset.visible = layer.visible;
+        });
+        return entry;
+      });
+      layerList.replaceChildren(...rows);
+      if (focused) {
+        const controls = Array.from(layerList.querySelectorAll(focused.tagName === 'INPUT' ? 'input' : 'button'));
+        (controls.find((control) => control.dataset.layerId === focused.dataset.layerId) ?? controls[0]).focus();
+      }
+      opacity.value = active.opacity;
+      get('opacity-value').value = `${active.opacity}%`;
+      deleteLayer.disabled = layers.length <= 1;
+    }
+
+    function replay() {
+      opacityPreview = null;
+      layers = [createLayer(1)];
+      for (let i = 0; i < position; i++) applyAction(actions[i]);
+      updateLayers();
+      showDraft();
+      updateHistory();
+    }
+
+    function updateHistory() {
+      undo.disabled = position === 0;
+      redo.disabled = position === actions.length;
+      const layer = selectedLayer();
+      clear.disabled = layer.markCount === 0;
+      splitLayer.disabled = layer.profiles.size === 0;
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ actions: actions.slice(0, position), selectedLayerId, brushOpacities }));
+        status.textContent = '下書きを保存しました';
+      } catch {
+        status.textContent = '下書きを保存できませんでした';
+      }
+    }
+
+    function commit(action) {
+      actions.splice(position, actions.length - position, action);
+      position++;
+      applyAction(action);
+      if (['add-layer', 'delete-layer', 'opacity', 'split-layer'].includes(action.tool)) updateLayers();
+      showDraft();
+      updateHistory();
+      saveDraft();
+    }
+
+    function stepHistory(change) {
+      const next = position + change;
+      if (drawing || next < 0 || next > actions.length) return;
+      position = next;
+      replay();
+      saveDraft();
+    }
+
+    function pointFrom(event, bounds) {
+      return {
+        x: Math.round((event.clientX - bounds.left) * canvas.width / bounds.width * 10) / 10,
+        y: Math.round((event.clientY - bounds.top) * canvas.height / bounds.height * 10) / 10,
+      };
+    }
+
+    function collectPoints(event) {
+      if (drawing?.id !== event.pointerId) return;
+      const { action } = drawing;
+      const bounds = canvas.getBoundingClientRect();
+      const samples = event.getCoalescedEvents?.();
+      for (const sample of samples?.length ? samples : [event]) {
+        const point = pointFrom(sample, bounds);
+        const previous = action.points.at(-1);
+        if (point.x === previous.x && point.y === previous.y) continue;
+        if (drawing.shape) action.points[1] = point;
+        else action.points.push(point);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      const alpha = brushOpacities[tool] ?? 100;
+      if (drawing || event.button !== 0 || alpha === 0) return;
+      if (!selectedLayer().visible) {
+        status.textContent = '描くには、選択中のレイヤーを表示してください';
+        return;
+      }
+      const point = pointFrom(event, canvas.getBoundingClientRect());
+      const shape = ['line', 'rect', 'ellipse'].includes(tool);
+      drawing = { id: event.pointerId, shape, action: { tool, layerId: selectedLayerId, color: color.value, width: Number(width.value), brushOpacity: alpha, points: [point] } };
+      canvas.setPointerCapture(event.pointerId);
+      showDraft();
+    });
+    canvas.addEventListener('pointermove', (event) => {
+      if (drawing?.id !== event.pointerId) return;
+      collectPoints(event);
+      showDraft();
+    });
+    canvas.addEventListener('pointerup', (event) => {
+      if (drawing?.id !== event.pointerId) return;
+      collectPoints(event);
+      const { action } = drawing;
+      drawing = null;
+      commit(action);
+    });
+    function cancelDrawing(event) {
+      if (drawing?.id !== event.pointerId) return;
+      drawing = null;
+      showDraft();
+    }
+    canvas.addEventListener('pointercancel', cancelDrawing);
+    canvas.addEventListener('lostpointercapture', cancelDrawing);
+
+    toolButtons.forEach((button) => button.addEventListener('click', () => selectTool(button.dataset.tool)));
+    color.addEventListener('input', updateSettings);
+    width.addEventListener('input', updateSettings);
+    brushOpacity.addEventListener('input', () => {
+      brushOpacities[tool] = Number(brushOpacity.value);
+      updateSettings();
+    });
+    brushOpacity.addEventListener('change', saveDraft);
+    undo.addEventListener('click', () => stepHistory(-1));
+    redo.addEventListener('click', () => stepHistory(1));
+    clear.addEventListener('click', () => { if (!drawing) commit({ tool: 'clear', layerId: selectedLayerId }); });
+    addLayer.addEventListener('click', () => {
+      if (drawing) return;
+      selectedLayerId = nextLayerId++;
+      opacityPreview = null;
+      commit({ tool: 'add-layer', layerId: selectedLayerId });
+      layerList.scrollTop = 0;
+    });
+    deleteLayer.addEventListener('click', () => {
+      if (drawing || layers.length <= 1) return;
+      const layerId = selectedLayerId;
+      const index = layers.findIndex((layer) => layer.id === layerId);
+      selectedLayerId = (layers[index - 1] ?? layers[index + 1]).id;
+      opacityPreview = null;
+      commit({ tool: 'delete-layer', layerId });
+      if (deleteLayer.disabled) addLayer.focus();
+    });
+    opacity.addEventListener('input', () => {
+      opacityPreview = { layerId: selectedLayerId, opacity: Number(opacity.value) };
+      get('opacity-value').value = `${opacity.value}%`;
+      showDraft();
+    });
+    opacity.addEventListener('change', () => {
+      if (!opacityPreview) return;
+      const change = opacityPreview;
+      opacityPreview = null;
+      if (selectedLayer().opacity !== change.opacity) commit({ tool: 'opacity', ...change });
+      else showDraft();
+    });
+
+    function selectedProfiles() {
+      return Array.from(splitProfiles.querySelectorAll('input:checked'), (input) => input.value);
+    }
+
+    function updateSplitSummary() {
+      const layer = selectedLayer();
+      const profiles = selectedProfiles();
+      const lineCount = profiles.reduce((sum, profile) => sum + layer.profiles.get(profile), 0);
+      const roughCount = layer.markCount - lineCount;
+      confirmSplit.disabled = lineCount === 0 || roughCount === 0;
+      const summary = get('split-summary');
+      summary.textContent = layer.profiles.size === 1 && layer.markCount === [...layer.profiles.values()][0]
+        ? '同じ描画設定の線だけがあるため、この条件では分割できません。'
+        : `ラフ ${roughCount} 件　／　線画 ${lineCount} 件`;
+      for (const preview of [roughPreview, linePreview]) {
+        preview.clearRect(0, 0, preview.canvas.width, preview.canvas.height);
+        preview.canvas.style.opacity = layer.opacity / 100;
+      }
+      routeSplitStrokes(layer.strokes, profiles,
+        (action) => paint(roughPreview, action), (action) => paint(linePreview, action));
+    }
+
+    splitLayer.addEventListener('click', () => {
+      if (drawing) return;
+      const rows = Array.from(selectedLayer().profiles, ([key, count]) => {
+        const [brush, ink, size, alpha] = JSON.parse(key);
+        const row = document.createElement('label');
+        row.className = 'split-profile';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = key;
+        const swatch = document.createElement('span');
+        swatch.className = 'profile-color';
+        swatch.style.backgroundColor = ink;
+        swatch.setAttribute('aria-hidden', 'true');
+        const label = document.createElement('span');
+        label.textContent = `${brushNames[brush]} ${ink} · ${size} px · ${alpha}%`;
+        const total = document.createElement('span');
+        total.className = 'profile-count';
+        total.textContent = `${count} 本`;
+        row.append(checkbox, swatch, label, total);
+        return row;
+      });
+      splitProfiles.replaceChildren(...rows);
+      updateSplitSummary();
+      splitDialog.showModal();
+    });
+    splitProfiles.addEventListener('change', updateSplitSummary);
+    confirmSplit.addEventListener('click', () => {
+      if (confirmSplit.disabled) return;
+      const layerId = selectedLayerId;
+      const newLayerId = nextLayerId++;
+      const profiles = selectedProfiles();
+      splitDialog.close();
+      selectedLayerId = newLayerId;
+      commit({ tool: 'split-layer', layerId, newLayerId, profiles });
+      layerList.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' });
+    });
+    document.addEventListener('keydown', (event) => {
+      if (splitDialog.open || event.altKey) return;
+      if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') return;
+      const key = event.key.toLowerCase();
+      if (event.ctrlKey || event.metaKey) {
+        if (key === 'z' || key === 'y') {
+          event.preventDefault();
+          stepHistory(key === 'y' || event.shiftKey ? 1 : -1);
+        }
+        return;
+      }
+      const nextTool = { b: 'pen', m: 'marker', e: 'eraser', l: 'line', r: 'rect', o: 'ellipse' }[key];
+      if (nextTool) selectTool(nextTool);
+    });
+    get('download').addEventListener('click', () => {
+      const output = document.createElement('canvas');
+      output.width = canvas.width;
+      output.height = canvas.height;
+      const surface = output.getContext('2d');
+      surface.fillStyle = '#ffffff';
+      surface.fillRect(0, 0, output.width, output.height);
+      composite(surface);
+      output.toBlob((blob) => {
+        if (!blob) { status.textContent = 'PNGを作成できませんでした'; return; }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'yohaku.png';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }, 'image/png');
+    });
+    updateSettings();
+    replay();
+  </script>
+</body>
+</html>
