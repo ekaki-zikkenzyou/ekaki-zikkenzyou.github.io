@@ -28,6 +28,7 @@
     .layers{min-width:0}.layer-actions{display:flex;gap:5px}.layer-action{display:grid;place-items:center;width:32px;height:32px;padding:0;background:#fff;border:1px solid var(--line);border-radius:7px}.layer-action:not(:disabled):hover{background:#eaf0ea}.layer-action .icon{width:17px;height:17px}
     .layer-list{display:grid;gap:4px;max-height:195px;overflow:auto;padding:3px;margin:-3px -3px 12px}.layer-entry{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;gap:4px}.layer-visibility{display:grid;place-items:center;min-height:35px;cursor:pointer}.layer-visibility input{width:16px;height:16px;margin:0;accent-color:#47704d;cursor:pointer}.layer-row{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:35px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;background:#fff;font-size:13px}.layer-row:hover{background:#edf2ed}.layer-row[aria-pressed="true"]{background:#e3efda;border-color:#cbdcc0;font-weight:700}.layer-entry[data-visible="false"] .layer-row span{color:var(--muted)}.layer-row span:last-child{font-variant-numeric:tabular-nums;color:var(--muted)}.opacity-label{font-size:13px;font-weight:650}
     .brush-opacity-title{margin:9px 0 3px}.brush-preview{height:50px}.layer-split{margin-top:9px;background:white;font-weight:650}
+    .eraser-mode{margin-top:9px;font-size:13px;font-weight:650}.eraser-mode select{display:block;width:100%;margin-top:5px;padding:6px 4px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}
     .split-dialog{width:min(710px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:clamp(12px,3vw,22px);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 52px #18372d33}.split-dialog::backdrop{background:#142b2280}.split-dialog h2{margin:0;font-size:20px}.split-dialog p{margin:8px 0 14px;font-size:14px;line-height:1.55;color:var(--muted)}
     .split-preview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}.split-preview figure{min-width:0;margin:0}.split-preview figcaption{margin-bottom:5px;font-size:14px;font-weight:700}.split-preview-paper{display:grid;place-items:center;overflow:hidden;background:white;border:1px solid var(--line);border-radius:7px}.split-preview canvas{width:min(100%,calc(30dvh * 4 / 3));background:transparent;border-radius:0;box-shadow:none;cursor:default;touch-action:auto}
     .split-profiles{display:grid;gap:5px;max-height:min(33dvh,260px);overflow:auto;padding:4px;margin:0 -4px}.split-profile{display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 8px;background:white;border:1px solid var(--line);border-radius:7px;font-size:14px;cursor:pointer}.split-profile input{flex:none;margin:0;accent-color:#47704d}.profile-color{width:17px;height:17px;flex:none;border:1px solid #0002;border-radius:5px}.profile-count{margin-left:auto;font-size:12px;white-space:nowrap;color:var(--muted)}
@@ -89,6 +90,10 @@
         <section class="setting">
           <div class="setting-title"><h2><label for="width">線の太さ</label></h2><output id="width-value" for="width">7 px</output></div>
           <input class="range" id="width" type="range" min="1" max="48" value="7">
+          <div class="eraser-mode" id="eraser-mode-controls" hidden>
+            <label for="eraser-mode">消しゴムの種類</label>
+            <select id="eraser-mode"><option value="partial">触れた部分を消す</option><option value="whole">触れた線を丸ごと消す</option></select>
+          </div>
           <div id="brush-opacity-controls">
             <div class="setting-title brush-opacity-title"><label class="opacity-label" id="brush-opacity-label" for="brush-opacity">ペンの不透明度</label><output id="brush-opacity-value" for="brush-opacity">100%</output></div>
             <input class="range" id="brush-opacity" type="range" min="0" max="100" step="1" value="100">
@@ -159,6 +164,9 @@
     const deleteLayer = get('delete-layer');
     const opacity = get('opacity');
     const brushOpacity = get('brush-opacity');
+    const eraserMode = get('eraser-mode');
+    const strokeIndices = new WeakMap();
+    const strokeGeometry = new WeakMap();
     const splitLayer = get('split-layer');
     const splitDialog = get('split-dialog');
     const splitProfiles = get('split-profiles');
@@ -219,13 +227,15 @@
       get('color-value').value = color.value.toUpperCase();
       get('width-value').value = `${width.value} px`;
       const alpha = brushOpacities[tool] ?? 100;
-      get('brush-opacity-controls').hidden = !Object.hasOwn(brushOpacities, tool);
+      get('eraser-mode-controls').hidden = tool !== 'eraser';
+      get('brush-opacity-controls').hidden = !Object.hasOwn(brushOpacities, tool)
+        || (tool === 'eraser' && eraserMode.value === 'whole');
       get('brush-opacity-label').textContent = `${brushNames[tool] ?? ''}の不透明度`;
       brushOpacity.value = alpha;
       get('brush-opacity-value').value = `${alpha}%`;
       const preview = get('brush-preview').style;
       preview.setProperty('--brush', tool === 'eraser' ? '#ffffff' : color.value);
-      preview.setProperty('--alpha', alpha / 100);
+      preview.setProperty('--alpha', tool === 'eraser' && eraserMode.value === 'whole' ? 1 : alpha / 100);
       preview.setProperty('--size', `${width.value}px`);
       swatches.forEach((button, index) => {
         button.setAttribute('aria-pressed', palette[index][1] === color.value.toUpperCase());
@@ -248,9 +258,8 @@
     }
 
     function paint(surface, action) {
-      const { tool, points, width, color } = action;
-      const start = points[0];
-      const end = points.at(-1);
+      const { tool, width, color } = action;
+      const { path, dot } = geometryFor(action);
       surface.save();
       surface.lineCap = 'round';
       surface.lineJoin = 'round';
@@ -259,23 +268,70 @@
       surface.fillStyle = color;
       surface.globalAlpha = strokeOpacity(action) / 100;
       if (tool === 'eraser') surface.globalCompositeOperation = 'destination-out';
-      surface.beginPath();
-      if (tool === 'rect' && start.x !== end.x && start.y !== end.y) {
-        surface.rect(start.x, start.y, end.x - start.x, end.y - start.y);
-        surface.stroke();
-      } else if (tool === 'ellipse' && start.x !== end.x && start.y !== end.y) {
-        surface.ellipse((start.x + end.x) / 2, (start.y + end.y) / 2,
-          Math.abs(end.x - start.x) / 2, Math.abs(end.y - start.y) / 2, 0, 0, Math.PI * 2);
-        surface.stroke();
-      } else if (points.length === 1) {
-        surface.arc(start.x, start.y, width / 2, 0, Math.PI * 2);
-        surface.fill();
-      } else {
-        surface.moveTo(start.x, start.y);
-        points.slice(1).forEach((point) => surface.lineTo(point.x, point.y));
-        surface.stroke();
-      }
+      if (dot) surface.fill(path);
+      else surface.stroke(path);
       surface.restore();
+    }
+
+    function geometryFor(action) {
+      const cached = strokeGeometry.get(action);
+      if (cached?.length === action.points.length && cached.end === action.points.at(-1)) return cached;
+      const { tool, points, width } = action;
+      const start = points[0];
+      const end = points.at(-1);
+      const path = new Path2D();
+      const dot = points.length === 1;
+      if (tool === 'rect' && start.x !== end.x && start.y !== end.y) {
+        path.rect(start.x, start.y, end.x - start.x, end.y - start.y);
+      } else if (tool === 'ellipse' && start.x !== end.x && start.y !== end.y) {
+        path.ellipse((start.x + end.x) / 2, (start.y + end.y) / 2,
+          Math.abs(end.x - start.x) / 2, Math.abs(end.y - start.y) / 2, 0, 0, Math.PI * 2);
+      } else if (dot) {
+        path.arc(start.x, start.y, width / 2, 0, Math.PI * 2);
+      } else {
+        path.moveTo(start.x, start.y);
+        for (const point of points.slice(1)) path.lineTo(point.x, point.y);
+      }
+      const bounds = { left: start.x, right: start.x, top: start.y, bottom: start.y };
+      for (const point of points) {
+        bounds.left = Math.min(bounds.left, point.x);
+        bounds.right = Math.max(bounds.right, point.x);
+        bounds.top = Math.min(bounds.top, point.y);
+        bounds.bottom = Math.max(bounds.bottom, point.y);
+      }
+      const geometry = { path, dot, bounds, end, length: points.length };
+      strokeGeometry.set(action, geometry);
+      return geometry;
+    }
+
+    function findTouchedStrokes(gesture, from, to) {
+      const radius = gesture.action.width / 2;
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / Math.max(0.5, Math.min(3, radius))));
+      const layer = selectedLayer();
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const stroke of layer.strokes) {
+        const index = strokeIndices.get(stroke);
+        if (stroke.tool === 'eraser' || gesture.hits.has(index)) continue;
+        const { path, dot, bounds } = geometryFor(stroke);
+        const padding = radius + stroke.width / 2;
+        if (bounds.left - padding > Math.max(from.x, to.x) || bounds.right + padding < Math.min(from.x, to.x)
+          || bounds.top - padding > Math.max(from.y, to.y) || bounds.bottom + padding < Math.min(from.y, to.y)) continue;
+        ctx.lineWidth = padding * 2;
+        for (let step = 0; step <= steps; step++) {
+          const x = from.x + dx * step / steps;
+          const y = from.y + dy * step / steps;
+          const touched = dot ? Math.hypot(x - bounds.left, y - bounds.top) <= padding : ctx.isPointInStroke(path, x, y);
+          if (touched) {
+            gesture.hits.add(index);
+            break;
+          }
+        }
+      }
+      ctx.restore();
     }
 
     function createLayer(id, name = `レイヤー ${id}`, opacity = 100) {
@@ -326,7 +382,7 @@
       layers.splice(index + 1, 0, lineArt);
     }
 
-    function applyAction(action) {
+    function applyAction(action, indexInHistory) {
       const { tool, layerId = 1 } = action;
       if (tool === 'add-layer') {
         layers.push(createLayer(layerId));
@@ -348,7 +404,13 @@
         clearLayer(layer);
       } else if (tool === 'split-layer') {
         separateLayer(layer, index, action);
+      } else if (tool === 'stroke-erase') {
+        const removed = new Set(action.indices);
+        const remaining = layer.strokes.filter((stroke) => !removed.has(strokeIndices.get(stroke)));
+        clearLayer(layer);
+        for (const stroke of remaining) drawOnLayer(layer, stroke);
       } else {
+        strokeIndices.set(action, indexInHistory);
         drawOnLayer(layer, action);
       }
     }
@@ -362,10 +424,20 @@
         if (alpha === 0) continue;
         let image = layer.image;
         if (includePreview && drawing?.action.layerId === layer.id) {
-          draftCtx.clearRect(0, 0, canvas.width, canvas.height);
-          draftCtx.drawImage(image, 0, 0);
-          paint(draftCtx, drawing.action);
-          image = draft;
+          if (drawing.hits) {
+            if (drawing.hits.size) {
+              draftCtx.clearRect(0, 0, canvas.width, canvas.height);
+              for (const stroke of layer.strokes) {
+                if (!drawing.hits.has(strokeIndices.get(stroke))) paint(draftCtx, stroke);
+              }
+              image = draft;
+            }
+          } else {
+            draftCtx.clearRect(0, 0, canvas.width, canvas.height);
+            draftCtx.drawImage(image, 0, 0);
+            paint(draftCtx, drawing.action);
+            image = draft;
+          }
         }
         surface.globalAlpha = alpha / 100;
         surface.drawImage(image, 0, 0);
@@ -443,7 +515,7 @@
     function replay() {
       opacityPreview = null;
       layers = [createLayer(1)];
-      for (let i = 0; i < position; i++) applyAction(actions[i]);
+      for (let i = 0; i < position; i++) applyAction(actions[i], i);
       updateLayers();
       showDraft();
       updateHistory();
@@ -469,7 +541,7 @@
     function commit(action) {
       actions.splice(position, actions.length - position, action);
       position++;
-      applyAction(action);
+      applyAction(action, position - 1);
       if (['add-layer', 'delete-layer', 'opacity', 'rename-layer', 'split-layer'].includes(action.tool)) updateLayers();
       showDraft();
       updateHistory();
@@ -500,6 +572,11 @@
         const point = pointFrom(sample, bounds);
         const previous = action.points.at(-1);
         if (point.x === previous.x && point.y === previous.y) continue;
+        if (drawing.hits) {
+          findTouchedStrokes(drawing, previous, point);
+          action.points[0] = point;
+          continue;
+        }
         if (drawing.shape) action.points[1] = point;
         else action.points.push(point);
       }
@@ -507,7 +584,8 @@
 
     canvas.addEventListener('pointerdown', (event) => {
       const alpha = brushOpacities[tool] ?? 100;
-      if (drawing || event.button !== 0 || alpha === 0) return;
+      const whole = tool === 'eraser' && eraserMode.value === 'whole';
+      if (drawing || event.button !== 0 || (!whole && alpha === 0)) return;
       if (!selectedLayer().visible) {
         status.textContent = '描くには、選択中のレイヤーを表示してください';
         return;
@@ -515,6 +593,10 @@
       const point = pointFrom(event, canvas.getBoundingClientRect());
       const shape = ['line', 'rect', 'ellipse'].includes(tool);
       drawing = { id: event.pointerId, shape, action: { tool, layerId: selectedLayerId, color: color.value, width: Number(width.value), brushOpacity: alpha, points: [point] } };
+      if (whole) {
+        drawing.hits = new Set();
+        findTouchedStrokes(drawing, point, point);
+      }
       canvas.setPointerCapture(event.pointerId);
       showDraft();
     });
@@ -526,9 +608,14 @@
     canvas.addEventListener('pointerup', (event) => {
       if (drawing?.id !== event.pointerId) return;
       collectPoints(event);
-      const { action } = drawing;
+      const { action, hits } = drawing;
       drawing = null;
-      commit(action);
+      if (hits) {
+        if (hits.size) commit({ tool: 'stroke-erase', layerId: action.layerId, indices: [...hits] });
+        else showDraft();
+      } else {
+        commit(action);
+      }
     });
     function cancelDrawing(event) {
       if (drawing?.id !== event.pointerId) return;
@@ -541,6 +628,7 @@
     toolButtons.forEach((button) => button.addEventListener('click', () => selectTool(button.dataset.tool)));
     color.addEventListener('input', updateSettings);
     width.addEventListener('input', updateSettings);
+    eraserMode.addEventListener('change', updateSettings);
     brushOpacity.addEventListener('input', () => {
       brushOpacities[tool] = Number(brushOpacity.value);
       updateSettings();
@@ -658,7 +746,7 @@
     });
     document.addEventListener('keydown', (event) => {
       if (splitDialog.open || renameDialog.open || event.altKey) return;
-      if (event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') return;
+      if ((event.target instanceof HTMLInputElement && event.target.type !== 'checkbox') || event.target === eraserMode) return;
       const key = event.key.toLowerCase();
       if (event.ctrlKey || event.metaKey) {
         if (key === 'z' || key === 'y') {
