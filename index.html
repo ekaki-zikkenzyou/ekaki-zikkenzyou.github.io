@@ -42,6 +42,7 @@
     @media(max-width:650px){.layers{grid-column:1/-1}.layer-list{max-height:155px}}
     .footer-meta{display:flex;align-items:center;gap:12px}.version-link{white-space:nowrap;color:inherit;font-variant-numeric:tabular-nums;text-underline-offset:2px}
     .draft-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.draft-controls select,.draft-controls button,.layer-clipboard button,.history-step{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font-size:13px}.draft-controls select{min-width:0;max-width:60%}.draft-controls button,.history-step{white-space:nowrap}.layer-clipboard{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:-3px 0 10px}.layer-clipboard button{padding-inline:3px;white-space:nowrap}.history-preview{margin:12px 0}.history-preview .split-preview-paper canvas{width:min(100%,calc(46dvh * 4 / 3));box-shadow:none;cursor:default;touch-action:auto}.history-controls{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;margin:8px 0}.history-position{display:block;margin:8px 0 15px;font-size:14px;color:var(--muted)}
+    .cleanup-dialog{width:min(620px,calc(100% - 28px))}.cleanup-modes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;font-size:14px;font-weight:650}.cleanup-modes select,.cleanup-number input{padding:6px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink);font:inherit}.cleanup-number{display:block;margin:10px 0}.cleanup-sensitivity{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cleanup-sensitivity[hidden]{display:none}.cleanup-sensitivity label{font-size:14px;font-weight:650}.cleanup-sensitivity output{float:right;font-variant-numeric:tabular-nums}.cleanup-toggle{display:flex;align-items:center;gap:6px;margin:8px 0;font-size:13px}.cleanup-toggle input{accent-color:#47704d}.cleanup-stage{position:relative;width:min(100%,calc(44dvh * 4 / 3));background:white}.cleanup-preview .cleanup-stage canvas{width:100%;border-radius:0}.cleanup-stage .cleanup-highlight{position:absolute;inset:0;background:transparent;pointer-events:none}.cleanup-highlight.blink{animation:cleanup-blink 1.8s ease-in-out infinite}@keyframes cleanup-blink{0%,100%{opacity:1}50%{opacity:.12}}@media(prefers-reduced-motion:reduce){.cleanup-highlight.blink{animation:none}}
     @media(min-width:651px){.editor{grid-template-columns:100px minmax(0,1fr) 238px}}
     @media(min-width:651px) and (max-width:850px){.editor{grid-template-columns:84px minmax(0,1fr) 190px}}
     @media(max-width:650px){.tool-with-choice{flex:1.55}.tool-choice{width:20px}.tool-choice::after{left:6px}}
@@ -129,12 +130,12 @@
           <div class="setting-title"><label class="opacity-label" for="opacity">レイヤーの不透明度</label><output id="opacity-value" for="opacity">100%</output></div>
           <input class="range" id="opacity" type="range" min="0" max="100" step="1" value="100">
           <button class="clear layer-split" id="split-layer" type="button" aria-haspopup="dialog" disabled>ラフと線画に分割</button>
-          <button class="clear cleanup-button" id="cleanup-layer" type="button" aria-haspopup="dialog" disabled>小さな線・点を消す</button>
+          <button class="clear cleanup-button" id="cleanup-layer" type="button" aria-haspopup="dialog" disabled>不要線を探す</button>
         </section>
         <section class="setting"><button class="clear" id="clear" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>選択中のレイヤーを消去</button></section>
       </aside>
     </main>
-    <footer><span class="status" role="status"><span class="status-mark" aria-hidden="true"></span><span id="status">このブラウザーに自動保存</span></span><span class="footer-meta"><span class="shortcuts"><kbd>B</kbd> ペン　<kbd>E</kbd> 消しゴム　<kbd>Ctrl / ⌘ Z</kbd> 取り消す</span><a class="version-link" href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.1.0" target="_blank" rel="noopener">v1.1.0</a></span></footer>
+    <footer><span class="status" role="status"><span class="status-mark" aria-hidden="true"></span><span id="status">このブラウザーに自動保存</span></span><span class="footer-meta"><span class="shortcuts"><kbd>B</kbd> ペン　<kbd>E</kbd> 消しゴム　<kbd>Ctrl / ⌘ Z</kbd> 取り消す</span><a class="version-link" href="https://github.com/ekaki-zikkenzyou/ekaki-zikkenzyou.github.io/releases/tag/v1.2.0" target="_blank" rel="noopener">v1.2.0</a></span></footer>
   </div>
   <dialog class="split-dialog" id="split-dialog" aria-labelledby="split-title" aria-describedby="split-help">
     <h2 id="split-title">ラフと線画に分割</h2>
@@ -150,14 +151,22 @@
       <button class="split-confirm" id="confirm-split" type="button" disabled>選んだ線を分割</button>
     </div>
   </dialog>
-  <dialog class="split-dialog rename-dialog" id="cleanup-dialog" aria-labelledby="cleanup-title" aria-describedby="cleanup-help">
-    <h2 id="cleanup-title">小さな線・点を消す</h2>
-    <p id="cleanup-help">選択中のレイヤーで、線の太さを含む幅と高さが指定サイズ以下の描画を消します。</p>
+  <dialog class="split-dialog cleanup-dialog" id="cleanup-dialog" aria-labelledby="cleanup-title" aria-describedby="cleanup-help">
+    <h2 id="cleanup-title">不要線を探す</h2>
+    <p id="cleanup-help">選択中のレイヤーを解析します。点滅する候補を確認してから削除できます。</p>
     <form id="cleanup-form">
-      <label for="cleanup-size">最大サイズ（px）<input id="cleanup-size" type="number" min="1" step="1" value="3" required autofocus></label>
-      <figure class="cleanup-preview"><figcaption>削除後のレイヤー</figcaption><div class="split-preview-paper"><canvas id="cleanup-preview" width="1200" height="900" aria-label="小さな線や点を消した後のプレビュー"></canvas></div></figure>
+      <label class="cleanup-modes" for="cleanup-mode">検出方法<select id="cleanup-mode" autofocus><option value="ai">AIで候補を探す</option><option value="size">最大サイズ（px）で指定</option></select></label>
+      <div class="cleanup-sensitivity" id="cleanup-sensitivity">
+        <div><label for="cleanup-faint">薄い線の感度</label><output id="cleanup-faint-value" for="cleanup-faint">50%</output><input class="range" type="range" id="cleanup-faint" min="0" max="100" value="50"></div>
+        <div><label for="cleanup-short">短い線の感度</label><output id="cleanup-short-value" for="cleanup-short">50%</output><input class="range" type="range" id="cleanup-short" min="0" max="100" value="50"></div>
+      </div>
+      <p id="cleanup-sensitivity-help">感度を上げるほど候補が増えます。0%でその条件をオフにできます。</p>
+      <label class="cleanup-number" id="cleanup-number" for="cleanup-size" hidden>最大サイズ（px） <input id="cleanup-size" type="number" min="1" step="1" value="3" required disabled></label>
+      <figure class="cleanup-preview"><figcaption>削除候補のプレビュー</figcaption><div class="split-preview-paper"><div class="cleanup-stage"><canvas id="cleanup-preview" width="1200" height="900" aria-label="削除候補のプレビュー"></canvas><canvas id="cleanup-highlight" class="cleanup-highlight" width="1200" height="900" aria-hidden="true"></canvas></div></div></figure>
+      <label class="cleanup-toggle"><input id="cleanup-blink" type="checkbox" checked>候補を点滅させる</label>
       <p id="cleanup-summary" role="status"></p>
       <div class="split-actions">
+        <button id="cleanup-toggle-after" type="button" aria-pressed="false">削除後を表示</button>
         <button id="cancel-cleanup" type="button">キャンセル</button>
         <button class="split-confirm" id="confirm-cleanup" type="submit" disabled>まとめて消す</button>
       </div>
@@ -197,7 +206,13 @@
     const cleanupLayer = get('cleanup-layer');
     const cleanupDialog = get('cleanup-dialog');
     const cleanupSize = get('cleanup-size');
+    const cleanupMode = get('cleanup-mode');
+    const cleanupFaint = get('cleanup-faint');
+    const cleanupShort = get('cleanup-short');
+    const cleanupBlink = get('cleanup-blink');
+    const cleanupAfter = get('cleanup-toggle-after');
     const cleanupPreview = get('cleanup-preview').getContext('2d');
+    const cleanupHighlight = get('cleanup-highlight').getContext('2d');
     const confirmCleanup = get('confirm-cleanup');
     const colorHistory = get('color-history');
     const draftBranch = get('draft-branch');
@@ -252,6 +267,8 @@
     let opacityPreview = null;
     let recentColors = [];
     let cleanupIndices = [];
+    let cleanupMask = [];
+    let cleanupComponents = null;
     let branches = [{ id: 1, name: '元の下書き', actions, position, selectedLayerId }];
     let activeBranchId = 1;
     let layerClipboard = null;
@@ -353,7 +370,18 @@
       return JSON.stringify(profile);
     }
 
+    function isLayerEraser(action) {
+      return action.tool === 'eraser' || action.tool === 'cleanup-mask';
+    }
+
     function paint(surface, action) {
+      if (action.tool === 'cleanup-mask') {
+        for (let i = 0; i < action.runs.length; i += 2) {
+          const offset = action.runs[i];
+          surface.clearRect(offset % canvas.width, Math.floor(offset / canvas.width), action.runs[i + 1], 1);
+        }
+        return;
+      }
       const { tool, width, color } = action;
       const { path, dot, texture } = geometryFor(action);
       surface.save();
@@ -465,7 +493,7 @@
       ctx.lineJoin = 'round';
       for (const stroke of layer.strokes) {
         const index = strokeIndices.get(stroke);
-        if (stroke.tool === 'eraser' || gesture.hits.has(index)) continue;
+        if (isLayerEraser(stroke) || gesture.hits.has(index)) continue;
         const { path, dot, bounds } = geometryFor(stroke);
         const padding = radius + stroke.width / 2;
         if (bounds.left - padding > Math.max(from.x, to.x) || bounds.right + padding < Math.min(from.x, to.x)
@@ -501,7 +529,7 @@
     function drawOnLayer(layer, action) {
       paint(layer.surface, action);
       layer.strokes.push(action);
-      if (action.tool === 'eraser') return;
+      if (isLayerEraser(action)) return;
       layer.markCount++;
       const profile = strokeProfile(action);
       if (profile) layer.profiles.set(profile, (layer.profiles.get(profile) ?? 0) + 1);
@@ -510,7 +538,7 @@
     function routeSplitStrokes(strokes, profiles, drawRough, drawLine) {
       const chosen = new Set(profiles);
       for (const action of strokes) {
-        if (action.tool === 'eraser') {
+        if (isLayerEraser(action)) {
           drawRough(action);
           drawLine(action);
         } else if (chosen.has(strokeProfile(action))) {
@@ -817,6 +845,7 @@
       'add-layer': 'レイヤーを追加', 'delete-layer': 'レイヤーを削除',
       'rename-layer': 'レイヤー名を変更', 'paste-layer': 'レイヤーをペースト',
       'split-layer': 'ラフと線画に分割', 'stroke-erase': '線・点を削除',
+      'cleanup-mask': '不要線の候補を削除',
       opacity: '不透明度を変更', visibility: '表示を切り替え', clear: 'レイヤーを消去',
     };
 
@@ -983,36 +1012,164 @@
       editLayerName(selectedLayer(), layerList.querySelector('.layer-row[aria-pressed="true"]'));
     });
 
+    function analyzeVisibleMarks(layer) {
+      const { width, height } = canvas;
+      const rgba = layer.surface.getImageData(0, 0, width, height).data;
+      const labels = new Int32Array(width * height);
+      const queue = new Int32Array(labels.length);
+      const components = [];
+      // Lightweight logistic models fitted on synthetic labeled marks. Each head
+      // uses effective contrast against white, log span, and log ink area.
+      const faintWeights = [4.9946, -14.5196, -0.3687, -0.06];
+      const shortWeights = [10.7394, 0.9558, -3.465, -0.6806];
+      for (let start = 0; start < labels.length; start++) {
+        if (labels[start] || !rgba[start * 4 + 3]) continue;
+        const id = components.length + 1;
+        let end = 1;
+        let left = width, right = 0, top = height, bottom = 0;
+        let ink = 0, darkness = 0;
+        queue[0] = start;
+        labels[start] = id;
+        for (let head = 0; head < end; head++) {
+          const offset = queue[head];
+          const x = offset % width;
+          const y = Math.floor(offset / width);
+          left = Math.min(left, x); right = Math.max(right, x);
+          top = Math.min(top, y); bottom = Math.max(bottom, y);
+          const pixel = offset * 4;
+          const alpha = rgba[pixel + 3] / 255;
+          const luminance = (0.2126 * rgba[pixel] + 0.7152 * rgba[pixel + 1] + 0.0722 * rgba[pixel + 2]) / 255;
+          ink += alpha;
+          darkness += alpha * alpha * (1 - luminance);
+          for (let dy = -1; dy <= 1; dy++) {
+            if (y + dy < 0 || y + dy >= height) continue;
+            for (let dx = -1; dx <= 1; dx++) {
+              if (x + dx < 0 || x + dx >= width) continue;
+              const neighbor = offset + dy * width + dx;
+              if (labels[neighbor] || !rgba[neighbor * 4 + 3]) continue;
+              labels[neighbor] = id;
+              queue[end++] = neighbor;
+            }
+          }
+        }
+        const contrast = darkness / ink * layer.opacity / 100;
+        const span = Math.log1p(Math.hypot(right - left, bottom - top) + 1);
+        const mass = Math.log1p(ink);
+        const score = ([bias, c, s, m]) => 1 / (1 + Math.exp(-(bias + c * contrast + s * span + m * mass)));
+        components.push({ left, right, top, bottom, faint: score(faintWeights), short: score(shortWeights), runs: [] });
+      }
+      // Contiguous pixel runs keep the exact deletion compact in undo history.
+      for (let y = 0; y < height; y++) {
+        const row = y * width;
+        for (let x = 0; x < width;) {
+          const id = labels[row + x];
+          if (!id) { x++; continue; }
+          const start = x++;
+          while (x < width && labels[row + x] === id) x++;
+          components[id - 1].runs.push(row + start, x - start);
+        }
+      }
+      return components;
+    }
+
+    function highlightBounds({ left, right, top, bottom }) {
+      cleanupHighlight.strokeRect(left - 6, top - 6, right - left + 13, bottom - top + 13);
+    }
+
     function updateCleanupPreview() {
       const layer = selectedLayer();
+      const ai = cleanupMode.value === 'ai';
+      const after = cleanupAfter.getAttribute('aria-pressed') === 'true';
+      const faint = Number(cleanupFaint.value);
+      const short = Number(cleanupShort.value);
       const size = cleanupSize.valueAsNumber;
       const valid = Number.isSafeInteger(size) && size >= 1;
       const removed = new Set();
+      cleanupMask = [];
+      get('cleanup-sensitivity').hidden = !ai;
+      get('cleanup-sensitivity-help').hidden = !ai;
+      get('cleanup-number').hidden = ai;
+      cleanupSize.disabled = ai;
+      get('cleanup-faint-value').value = `${faint}%`;
+      get('cleanup-short-value').value = `${short}%`;
       cleanupPreview.clearRect(0, 0, canvas.width, canvas.height);
+      cleanupHighlight.clearRect(0, 0, canvas.width, canvas.height);
+      cleanupHighlight.canvas.classList.toggle('blink', cleanupBlink.checked);
       cleanupPreview.canvas.style.opacity = layer.opacity / 100;
-      for (const stroke of layer.strokes) {
-        const { bounds } = geometryFor(stroke);
-        const dimension = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top) + stroke.width;
-        if (valid && stroke.tool !== 'eraser' && dimension <= size) removed.add(strokeIndices.get(stroke));
-        else paint(cleanupPreview, stroke);
+      cleanupHighlight.strokeStyle = '#a31945';
+      cleanupHighlight.fillStyle = '#d92a64';
+      cleanupHighlight.lineWidth = 3;
+      let count = 0;
+      let detail = '';
+      if (ai) {
+        cleanupComponents ??= analyzeVisibleMarks(layer);
+        let faintCount = 0;
+        let shortCount = 0;
+        for (const component of cleanupComponents) {
+          const matchesFaint = faint > 0 && component.faint >= 0.98 - 0.93 * faint / 100;
+          const matchesShort = short > 0 && component.short >= 0.98 - 0.93 * short / 100;
+          if (!matchesFaint && !matchesShort) continue;
+          count++;
+          if (matchesFaint) faintCount++;
+          if (matchesShort) shortCount++;
+          for (let i = 0; i < component.runs.length; i += 2) {
+            const offset = component.runs[i];
+            const length = component.runs[i + 1];
+            cleanupMask.push(offset, length);
+            if (!after) cleanupHighlight.fillRect(offset % canvas.width, Math.floor(offset / canvas.width), length, 1);
+          }
+          if (!after) highlightBounds(component);
+        }
+        cleanupPreview.drawImage(layer.image, 0, 0);
+        if (after) paint(cleanupPreview, { tool: 'cleanup-mask', runs: cleanupMask });
+        if (count) detail = `（薄い ${faintCount} / 短い ${shortCount}、重複あり）`;
+      } else {
+        for (const stroke of layer.strokes) {
+          if (!isLayerEraser(stroke) && valid) {
+            const { bounds } = geometryFor(stroke);
+            const dimension = Math.max(bounds.right - bounds.left, bounds.bottom - bounds.top) + stroke.width;
+            if (dimension <= size) {
+              removed.add(strokeIndices.get(stroke));
+              if (!after) highlightBounds(bounds);
+              if (after) continue;
+            }
+          }
+          if (after) paint(cleanupPreview, stroke);
+        }
+        if (!after) cleanupPreview.drawImage(layer.image, 0, 0);
+        count = removed.size;
       }
       cleanupIndices = [...removed];
-      confirmCleanup.disabled = !cleanupIndices.length;
-      get('cleanup-summary').textContent = valid ? `削除候補 ${cleanupIndices.length} 件` : '1 px以上の整数を入力してください。';
+      confirmCleanup.disabled = count === 0;
+      get('cleanup-summary').textContent = ai || valid ? `削除候補 ${count} 件${detail}` : '1 px以上の整数を入力してください。';
     }
 
     cleanupLayer.addEventListener('click', () => {
       if (drawing) return;
+      cleanupComponents = null;
+      cleanupAfter.setAttribute('aria-pressed', 'false');
+      cleanupAfter.textContent = '削除後を表示';
       updateCleanupPreview();
       cleanupDialog.showModal();
+    });
+    cleanupMode.addEventListener('change', updateCleanupPreview);
+    cleanupFaint.addEventListener('input', updateCleanupPreview);
+    cleanupShort.addEventListener('input', updateCleanupPreview);
+    cleanupBlink.addEventListener('change', () => cleanupHighlight.canvas.classList.toggle('blink', cleanupBlink.checked));
+    cleanupAfter.addEventListener('click', () => {
+      const after = cleanupAfter.getAttribute('aria-pressed') !== 'true';
+      cleanupAfter.setAttribute('aria-pressed', String(after));
+      cleanupAfter.textContent = after ? '候補を表示' : '削除後を表示';
+      updateCleanupPreview();
     });
     cleanupSize.addEventListener('input', updateCleanupPreview);
     get('cancel-cleanup').addEventListener('click', () => cleanupDialog.close());
     get('cleanup-form').addEventListener('submit', (event) => {
       event.preventDefault();
-      if (!cleanupIndices.length) return;
+      if (!cleanupIndices.length && !cleanupMask.length) return;
       cleanupDialog.close();
-      commit({ tool: 'stroke-erase', layerId: selectedLayerId, indices: cleanupIndices });
+      if (cleanupMode.value === 'ai') commit({ tool: 'cleanup-mask', layerId: selectedLayerId, runs: cleanupMask });
+      else commit({ tool: 'stroke-erase', layerId: selectedLayerId, indices: cleanupIndices });
     });
     addLayer.addEventListener('click', () => {
       if (drawing) return;
